@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block body%}
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en">
+
+<head>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+
+
+</head>
+
+<style>
+    .data {
+        font-size: 20px;
+        font-family: sans-serif;
+        font-weight: 300;
+
+        background-color: rgb(227, 238, 239);
+    }
+</style>
+
+<body style="background:rgb(204, 204, 204)"></body>>
+
+
+<div class="container my-5">
+    <h1 class="text-center mb-5">Company Information</h1>
+    <div class="card">
+        <div class="card-body">
+
+            <h2 class="text-center mb-5">{{info["longName"]}}</h2>
+            <p class="data">
+                <b>Long Business Summary:</b> {{info["longBusinessSummary"]}}
+            </p>
+            <p class="data">
+                <strong>Zip Code:</strong> {{info["zip"]}}
+            </p>
+            <p class="data">
+                <strong>Sector:</strong> {{ info["sector"]}}
+            </p>
+            <p class="data">
+                <strong>Full Time Employees:</strong> {{ info["fullTimeEmployees"]}}
+            </p>
+            <p class="data">
+                <strong>City:</strong> {{ info["city"]}}
+            </p>
+            <p class="data">
+                <strong>Phone:</strong> {{ info["phone"]}}
+            </p>
+            <p class="data">
+                <strong>State:</strong> {{ info["state"]}}
+            </p>
+            <p class="data">
+                <strong>Country:</strong> {{ info["country"]}}
+            </p>
+            <p class="data">
+                <a href={{info["website"]}} class="data"><strong> Website: </strong>
+                </a>
+            </p>
+
+            <p class="data">
+                <strong>Address:</strong> {{ info["address1"]}}
+            </p>
+            <p class="data">
+                <strong>Industry:</strong> {{ info["industry"]}}
+            </p>
+            <p class="data">
+                <strong>Revenue Growth:</strong> {{ info["revenueGrowth"]}}
+            </p>
+            <p class="data">
+                <strong>Operating Margins:</strong> {{ info["operatingMargins"]}}
+            </p>
+
+            <p class="data">
+                <strong>Country:</strong> {{x}}
+            </p>
+
+            <!-- <p class="data">
+                <strong>history:</strong> {{info}}
+            </p> -->
+
+
+        </div>
+
+    </div>
+    </body>
+
+</html>
+{%endblock%}

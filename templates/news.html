@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block body%}
+{% if (current_user.is_authenticated and current_user.UserType == 'investor') %}
+{% for title, desc, img,doclink in mylist %}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="container">
+
+            <h1>{{ title }}</h1>
+            </br>
+            </br>
+            </br>
+
+            <!-- mx-auto :
+            margin-left: auto !important;
+            margin-right: auto !important;
+            d-block :
+            display: block !important;
+             -->
+
+            <h2><img class="mx-auto d-block" height="mx-auto" width="50%" src="{{ img }}" alt="">
+                <!-- <h2><img style="margin-left: auto;margin-right: auto;display: block"
+                        height="margin-left: auto;margin-right: auto" width="50%" src="{{ img }}" alt=""> -->
+
+
+
+            </h2>
+            </br>
+            <h4>{{ desc }}</h4>
+            {{ value }}
+
+            <h5>Click to learn more: <a href={{doclink}}>{{doclink}}</a></h5>
+            {{ value }}
+            </br>
+            </br>
+            <hr>
+        </div>
+
+        {% endfor %}
+        {% endif %}
+        {%endblock%}

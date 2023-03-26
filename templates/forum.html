@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block body%}
+<div class="container">
+    <form action="{{url_for('forum')}}" method="post">
+        {% for field in form %}
+
+        {% if field.name in ["csrf_token"] %}
+
+        {%else%}
+        {{field.label}}<br>
+        {{field}}<br>
+
+        {%endif%}
+        
+    {%endfor%}
+    <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+    <input type="submit" value="submit">
+    </form>
+
+    <br>
+    {%for topic in topics%}
+        <h2><a href="{{ url_for('forum_view', topic_id=topic.id) }}">{{topic.title}}</a></h2>
+    {%endfor%}
+</div>
+{%endblock%}

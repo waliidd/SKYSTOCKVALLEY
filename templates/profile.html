@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block body%}
+<form action="{{ url_for('profile') }}" , method="post">
+    <h2>Basic Info</h2>
+    {% for field in form %}
+
+        {% if field.name in ["csrf_token", "UserType", "Gender", "Age", "Password"] %}
+
+        {%else%}
+        {{field.label}}<br>
+        {{field}}<br>
+
+        {%endif%}
+        
+    {%endfor%}
+    <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+    <input type="submit" value="submit">
+</form>
+<form action="{{ url_for('profile') }}" , method="post">
+    <h2>Password</h2>
+    {% for field in form %}
+
+        {% if field.name in ["Password"] %}
+        {{field.label}}<br>
+        {{field}}<br>
+        {%else%}
+        
+
+        {%endif%}
+        
+    {%endfor%}
+    <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+    <input type="submit" value="submit">
+</form>
+{%endblock%}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block body%}
+<form action="{{ url_for('signup') }}" , method="post">
+    {{ form.Username.label }}
+    {{ form.Username }}<br>
+    {{ form.FirstName.label }}
+    {{ form.FirstName }}<br>
+    {{ form.LastName.label }}
+    {{ form.LastName }}<br>
+    {{ form.Password.label }}
+    {{ form.Password }}<br>
+    {{ form.ContactNumber.label }}
+    {{ form.ContactNumber }}<br>
+    {{ form.EmailAddress.label }}
+    {{ form.EmailAddress }}<br>
+    {{ form.Age.label }}
+    {{ form.Age }}<br>
+    {{ form.Gender.label }}
+    {{ form.Gender }}<br>
+    {{ form.UserType.label }}
+    {{ form.UserType }}<br>
+    <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+    <input type="submit" value="submit">
+</form>
+{%endblock%}

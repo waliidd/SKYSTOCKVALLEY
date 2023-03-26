@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block body%}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+
+</head>
+<style>
+    .myButton {
+        box-shadow: 3px 7px 3px -2px #cc6a6a;
+        background: linear-gradient(to bottom, #2e466e 5%, #1d4ac4 100%);
+        background-color: #b5becd;
+        border-radius: 19px;
+        border: 3px solid #000000;
+        display: inline-block;
+        cursor: pointer;
+        color: #ff0009;
+        font-family: Verdana;
+        font-size: 30px;
+        font-weight: bold;
+        padding: 12px 24px;
+        text-shadow: 0px 1px 0px #1b51db;
+        text-align: center;
+    }
+
+    .myButton:hover {
+        background: linear-gradient(to bottom, #ffffff 5%, #ffffff 100%);
+        background-color: #fefefe;
+
+    }
+
+    .myButton:active {
+        position: relative;
+        top: 1px;
+    }
+
+
+    .desc {
+        padding-top: 110px;
+        font-family: "Lucida Sans Unicode", "Lucida Grande", sans-serif;
+        font-size: 45px;
+        text-align: center;
+        font-weight: 700;
+        text-shadow: 0 0 10px #FFFFFF, -4px 11px 14px rgba(206, 1, 1, 0.95);
+        color: #1c1919;
+
+        background: url('https://wallpaperaccess.com/download/chart-pattern-2927375');
+
+        /* background-image:url"{{url_for('static', filename='images/bluestock.jpg')}}" */
+        /* background-image: "{{url_for('static', filename='images/bluestock.jpg')}}"; */
+        /* background-image: url("/static/images/bluestock.jpg"); */
+    }
+
+
+
+    .heading-title {
+
+        font-size: 30px;
+        font-style: italic;
+        font-family: Verdana, Geneva, Tahoma, sans-serif;
+        font-weight: bolder;
+    }
+
+    .details {
+        font-family: "Lucida Sans Unicode", "Lucida Grande", sans-serif;
+        font-size: 20px;
+        color: #F1F4FFFF;
+        font-weight: normal;
+        text-decoration: none solid rgb(68, 68, 68);
+        font-style: normal;
+        font-variant: normal;
+    }
+
+    .img-fluid {
+
+        max-width: 70%;
+    }
+
+    .about {
+        font-family: "Lucida Sans Unicode", "Lucida Grande", sans-serif;
+        font-size: 40px;
+        letter-spacing: 2px;
+        text-align: center;
+        word-spacing: 2px;
+        color: #080606;
+        font-weight: 700;
+        text-shadow: 0 1px #808d93, -1px 0 #cdd2d5, -1px 2px #808d93, -2px 1px #cdd2d5, -2px 3px #808d93, -3px 2px #cdd2d5, -3px 4px #808d93, -4px 3px #cdd2d5, -4px 5px #808d93, -5px 4px #cdd2d5, -5px 6px #808d93, -6px 5px #cdd2d5, -6px 7px #808d93, -7px 6px #cdd2d5, -7px 8px #808d93, -8px 7px #cdd2d5, 0px 0px 0px #CEA8A8;
+        background: #d19ad4;
+    }
+</style>
+
+<!-- <body background="{{url_for('static', filename='images/bluestock.jpg')}}" style="opacity:1; width: auto; height: auto;"> -->
+
+<body>
+
+    <div class="desc">
+        <p><b>Welcome to Sky Stock Valley<br></b></p>
+        <p>Start Investing Today and make the most of your Investment<br><br></p>
+        <a href="{{url_for('signup')}}" class="myButton">Get Started</a>
+        <br><br><br><br><br><br><br><br><br><br><br><br>
+    </div>
+
+
+
+
+    <div class="row" style="background-color: #A2A2A1FF;">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+            <h1 style=" text-align: center;padding-top:50px;"><b>Our Services</b><br><br></h1>
+        </div>
+
+
+
+        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+            <div class=" outline text-center">
+
+                <div class="">
+                    <p class="heading-title">News in <br> real time</p>
+                    <img src="{{url_for('static', filename='images/news.png')}}" class="img-fluid modal-body">
+                    <p class="details"> <br>Real-time stock market news can help investors make informed
+                        decisions about
+                        buying or
+                        selling stocks, as they can react quickly to any changes in the market. This is especially
+                        important for day traders and other short-term investors who need to make quick decisions
+                        based on real-time market data.</p>
+                </div>
+
+            </div>
+        </div>
+
+
+
+        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+            <div class=" outline text-center">
+
+                <div class="">
+                    <p class="heading-title">Stock <br> Data</p>
+                    <img src="{{url_for('static', filename='images/stock-data.png')}}" class="img-fluid modal-body">
+                    <p class="details "> <br>The stock market and the data used to analyze it are complex and
+                        ever-evolving, and require a thorough understanding of market dynamics and investment
+                        strategies to be successful.Investors use various types of data and analysis to make
+                        decisions about buying and selling stocks in the stock market.</p>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+            <div class=" outline text-center">
+
+                <div class="">
+                    <p class="heading-title">Investor's Forum</p>
+                    <img src="{{url_for('static', filename='images/forum.png')}}" class="img-fluid modal-body">
+                    <p class="details"> <br><br>Investor's forums can provide valuable insights and
+                        information for
+                        investors, as they offer a platform for discussing investment strategies, market trends, and
+                        other relevant topics. They can also help investors to connect with other investors and to
+                        build relationships within the investment community.</p>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+            <div class=" outline text-center">
+
+                <div class="">
+                    <p class="heading-title">Stock Analysis</p>
+                    <img src="{{url_for('static', filename='images/stock-analysis.png')}}" class="img-fluid modal-body">
+                    <p class="details"><br><br> Stock analysis is a feature of the stock market that involves
+                        examining
+                        various data and information to evaluate the value and potential of a particular stock or
+                        company. Stock analysis is a critical feature of the stock market that can inform investment
+                        decisions and help investors make informed choices about buying and selling stocks.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+            <div class=" outline text-center">
+
+                <div class="">
+                    <p class="heading-title">Private <br> Query</p>
+                    <img src="{{url_for('static', filename='images/query.png')}}" class="img-fluid modal-body">
+                    <p class="details"> <br> A private section where investors can communicate with the investment
+                        adviser about any questions they have and will stay private between them.This allows them to
+                        have private conversations.</p>
+                </div>
+
+            </div>
+        </div>
+
+
+
+        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+            <div class=" outline text-center">
+
+                <div class="">
+                    <p class="heading-title">FAQ<br>Guide</p>
+                    <img src="{{url_for('static', filename='images/faq.png')}}" class="img-fluid modal-body">
+                    <p class="details "> <br>This addresses the most common questions investors have and is useful
+                        to customers at all stages of the investors journey. FAQs start with a question and then
+                        answer it concisely.</p>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+            <div class=" outline text-center">
+
+                <div class="">
+                    <p class="heading-title">Portfolio<br></p>
+                    <img src="{{url_for('static', filename='images/Portfolio.png')}}" class="img-fluid modal-body">
+                    <p class="details"> <br><br>A portfolio is a cornerstone of investing in the markets. A
+                        portfolio is
+                        comprised of the various positions in stocks and is viewed as one cohesive unit. The
+                        portfolio components, therefore, must work together to serve the investor's financial goals.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+            <div class=" outline text-center">
+
+                <div class="">
+                    <p class="heading-title">Secure</p>
+                    <img src="{{url_for('static', filename='images/security.png')}}" class="img-fluid modal-body">
+                    <p class="details"><br><br>Provides security feature across various features on the platform and
+                        ensures user protection</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <br>
+
+    <div>
+        <p class="about">NO OBLIGATONS, NO CONTRACT <br></p>
+        <div class="text-center" style="padding: 50px; background-color: rgb(145, 145, 145);">
+            <a href="{{url_for('openaccess.About')}}" class="myButton">About Us</a>
+        </div>
+
+    </div>
+</body>
+
+</html>
+{% endblock %}
