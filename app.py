@@ -1,3 +1,4 @@
+import certifi
 from flask import Flask, request, redirect, url_for, flash,jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate, current
@@ -23,8 +24,10 @@ from functions.openaccess import openaccess
 from functions.news import newsinfo
 from functions.privateaccess import privateaccess
 import subprocess
-
+import requests
+from urllib.request import urlopen
 # stock packages
+from fmp_python.fmp import FMP
 
 import streamlit as st
 import matplotlib.pyplot as plt
@@ -48,7 +51,6 @@ app = Flask(__name__, static_url_path='/static/images/')
 # configure the SQLite database, relative to the app instance folder
 # app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///stockvalley.db"
 # app.config["SECRET_KEY"] = "uhfweiufhew"
-# app.config["SQLALCHEMY_DATABASE_URI"] = sqlalchemy.create_engine('mssql://DESKTOP-HP-ENVY\SQLEXPRESS/*StockMarket*?trusted_connection=yes')
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mssql+pymssql://sa:sqlserver@localhost/StockMarket'
 app.config["SECRET_KEY"] = "uhfweiufhew"
@@ -345,29 +347,6 @@ def query_view(topic_id):
     return render_template("view_query_topic.html", **context)
 
 
-@app.route('/companyprofile', methods=["GET", "POST"])
-@login_required
-def companyprofile():
-
-    #  stocks= yf.Tickers('msft aapl goog')
-    #  option = st.selectbox('Select a company to view more details',stocks)
-    #  GetCompanyInformation = yf.Ticker(option)
-    
-     GetCompanyInformation = yf.Ticker("NVDA")
-
-    # msft = yf.Ticker('goog')
-    # hist = msft.history(period="1mo")
-   
-   
-    # create a dictionary to store the information
-     info = {}
-     for key, value in GetCompanyInformation.fast_info.items():
-        info[key] = value
-
-    # pass the information to the template context
-     return render_template("companyprofile.html", info=info)
-
-
 @app.route('/stocks', methods=["GET", "POST"])
 @login_required
 def stock():
@@ -393,3 +372,36 @@ def my_streamlit_app():
     subprocess.Popen(['streamlit', 'run', 'stock.py'])
     return render_template('streamlit.html')
 
+
+@app.route('/stockinfo', methods=['GET', 'POST'])
+def stockinfo():
+    if request.method == 'POST':
+        # Retrieve the user input
+        symbol = request.form.get('symbol')
+        
+        # Send a GET request to the FMP API to retrieve stock data
+        url = f'https://financialmodelingprep.com/api/v3/quote/{symbol}?apikey=bf2c4cabdc8683a6350556ad440a4460'
+        response = requests.get(url, verify=certifi.where())
+        data = json.loads(response.content)
+        
+        # Render the template with the stock data
+        return render_template('stockinfo.html', data=data, symbol=symbol)
+    else:
+        return render_template('stockinfo.html')
+
+
+
+@app.route('/companyprofile', methods=['GET', 'POST'])
+def companyprofile():
+    if request.method == 'POST':
+        # Retrieve the user input
+        company = request.form.get('symbol')
+        # Send a GET request to the FMP API to retrieve company data
+        url = f'https://financialmodelingprep.com/api/v3/profile/{company}?apikey=bf2c4cabdc8683a6350556ad440a4460'
+        response = requests.get(url, verify=certifi.where())
+        data = json.loads(response.content)
+        # Render the template with the stock data
+        return render_template('companyprofile.html', data=data, symbol=company)
+    else:
+        return render_template('companyprofile.html')
+       

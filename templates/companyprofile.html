@@ -1,92 +1,140 @@
 {% extends "base.html" %}
-{% block body%}
+
+{% block body %}
 <!DOCTYPE html>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <html lang="en">
 
 <head>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-
-
+    <meta charset="UTF-8">
+    <title>Stock Information</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css">
 </head>
 
 <style>
     .data {
-        font-size: 20px;
+        font-size: 22px;
         font-family: sans-serif;
-        font-weight: 300;
+        font-weight: 400;
+        background-color: rgb(180, 227, 226);
+        padding: 10px;
+        margin-bottom: 20px;
+        border-radius: 5px;
 
-        background-color: rgb(227, 238, 239);
     }
 </style>
 
-<body style="background:rgb(204, 204, 204)"></body>>
+<body>
 
-
-<div class="container my-5">
-    <h1 class="text-center mb-5">Company Information</h1>
-    <div class="card">
-        <div class="card-body">
-
-            <h2 class="text-center mb-5">{{info["longName"]}}</h2>
-            <p class="data">
-                <b>Long Business Summary:</b> {{info["longBusinessSummary"]}}
-            </p>
-            <p class="data">
-                <strong>Zip Code:</strong> {{info["zip"]}}
-            </p>
-            <p class="data">
-                <strong>Sector:</strong> {{ info["sector"]}}
-            </p>
-            <p class="data">
-                <strong>Full Time Employees:</strong> {{ info["fullTimeEmployees"]}}
-            </p>
-            <p class="data">
-                <strong>City:</strong> {{ info["city"]}}
-            </p>
-            <p class="data">
-                <strong>Phone:</strong> {{ info["phone"]}}
-            </p>
-            <p class="data">
-                <strong>State:</strong> {{ info["state"]}}
-            </p>
-            <p class="data">
-                <strong>Country:</strong> {{ info["country"]}}
-            </p>
-            <p class="data">
-                <a href={{info["website"]}} class="data"><strong> Website: </strong>
-                </a>
-            </p>
-
-            <p class="data">
-                <strong>Address:</strong> {{ info["address1"]}}
-            </p>
-            <p class="data">
-                <strong>Industry:</strong> {{ info["industry"]}}
-            </p>
-            <p class="data">
-                <strong>Revenue Growth:</strong> {{ info["revenueGrowth"]}}
-            </p>
-            <p class="data">
-                <strong>Operating Margins:</strong> {{ info["operatingMargins"]}}
-            </p>
-
-            <p class="data">
-                <strong>Country:</strong> {{x}}
-            </p>
-
-            <!-- <p class="data">
-                <strong>history:</strong> {{info}}
-            </p> -->
-
-
-        </div>
-
+    <h1 class="text-center" style="padding-top: 20px;">Company Profile Information</h1 <div class="card">
+    <div class="card-body">
+        <form method="POST" action="">
+            <div class="input-group mb-3">
+                <input type="text" class="form-control" placeholder="Enter stock symbol" name="symbol"
+                    aria-label="Enter stock symbol" aria-describedby="button-addon2" required>
+                <button class="btn btn-primary" type="submit" id="button-addon2">Search</button>
+            </div>
+            <!-- Include CSRF token in the form -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        </form>
     </div>
-    </body>
+
+    {% if data %}
+
+    {% for stock in data %}
+    <div class="text-center card-body">
+        <div class="text-center">
+            <h1><strong>{{ stock.symbol }}</strong></h1>
+        </div>
+        <br>
+
+        <p class="data">
+            <strong>Description:</strong> {{ stock.description }}
+        </p>
+
+        <p class="data">
+            <strong>Share Price:</strong> {{ stock.price }}
+        </p>
+
+        <p class="data">
+            <strong>Website:</strong> <a href="{{ stock.website }}" target="_blank">{{ stock.website }}</a>
+        </p>
+
+        <p class="data">
+            <strong>Industry:</strong> {{ stock.industry }}
+        </p>
+
+        <p class="data">
+            <strong>CEO:</strong> {{ stock.ceo }}
+        </p>
+
+        <p class="data">
+            <strong>Sector:</strong> {{ stock.sector }}
+        </p>
+
+        <p class="data">
+            <strong>Country:</strong> {{ stock.country }}
+        </p>
+
+        <p class="data">
+            <strong>IPO Date:</strong> {{ stock.ipoDate }}
+        </p>
+
+        <p class="data">
+            <strong>Full Time Employees:</strong> {{ stock.fullTimeEmployees }}
+        </p>
+
+        <p class="data">
+            <strong>Phone:</strong> {{ stock.phone }}
+        </p>
+
+        <p class="data">
+            <strong>Address:</strong> {{ stock.address }}
+        </p>
+
+        <p class="data">
+            <strong>City:</strong> {{ stock.city }}
+        </p>
+
+        <p class="data">
+            <strong>State:</strong> {{ stock.state }}
+        </p>
+
+        <p class="data">
+            <strong>Zip:</strong> {{ stock.zip }}
+        </p>
+
+        <p class="data">
+            <strong>Volume Average:</strong> {{ stock.volAvg }}
+        </p>
+
+        <p class="data">
+            <strong>Market Cap:</strong> {{ stock.mktCap }}
+        </p>
+
+        <p class="data">
+            <strong>Changes:</strong> {{ stock.changes }}
+        </p>
+
+        <p class="data">
+            <strong>Company Name:</strong> {{ stock.companyName }}
+        </p>
+
+        <p class="data">
+            <strong>Exchange:</strong> {{ stock.exchange }}
+        </p>
+
+        <p class="data">
+            <strong>Exchange Short Name:</strong> {{ stock.exchangeShortName }}
+        </p>
+        {% endfor %}
+        {% else %}
+        <p class="text-center">Please enter a valid company symbol to retrieve information</p>
+        {% endif %}
+    </div>
+    </div>
+    </div>
+</body>
+
 
 </html>
-{%endblock%}
+{% endblock %}
