@@ -4,5 +4,10 @@
     {% if (current_user.is_authenticated and current_user.UserType == 'investor') %}
     <iframe src="/streamlit" width="100%" height="800px" frameborder="0"></iframe>
 </div>
+{% else %}
+<div class="container mt-5">
+    <h1 class="text-center">Access Denied</h1>
+    <h3 class="text-center">Please <a href="{{url_for('login')}}">login</a> to access this page</h3>
+</div>
 {% endif %}
 {% endblock %}

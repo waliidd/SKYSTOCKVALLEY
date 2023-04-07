@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block body %}
+{% if (current_user.is_authenticated and current_user.UserType == 'investor') %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -29,7 +30,7 @@
     <div class="card-body">
         <form method="POST" action="">
             <div class="input-group mb-3">
-                <input type="text" class="form-control" placeholder="Enter stock symbol" name="symbol"
+                <input type="text" class="form-control" placeholder="&#x1F50D;Enter stock symbol" name="symbol"
                     aria-label="Enter stock symbol" aria-describedby="button-addon2" required>
                 <button class="btn btn-primary" type="submit" id="button-addon2">Search</button>
             </div>
@@ -135,6 +136,11 @@
     </div>
 </body>
 
-
 </html>
+{% else %}
+<div class="container mt-5">
+    <h1 class="text-center">Access Denied</h1>
+    <h3 class="text-center">Please <a href="{{url_for('login')}}">login</a> to access this page</h3>
+</div>
+{% endif %}
 {% endblock %}

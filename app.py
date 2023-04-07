@@ -1,5 +1,6 @@
+from functools import wraps
 import certifi
-from flask import Flask, request, redirect, url_for, flash,jsonify
+from flask import Flask, request, redirect, session, url_for, flash,jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate, current
 import sqlalchemy
@@ -27,8 +28,6 @@ import subprocess
 import requests
 from urllib.request import urlopen
 # stock packages
-from fmp_python.fmp import FMP
-
 import streamlit as st
 import matplotlib.pyplot as plt
 import numpy as np
@@ -37,6 +36,8 @@ import json
 import plotly
 import plotly.express as px
 import yfinance as yf
+from flask_paginate import Pagination, get_page_parameter
+
 
 # from functions.userprofile import userprofile
 
@@ -294,6 +295,8 @@ def forum_view(topic_id):
     return render_template("view_forum_topic.html", **context)
 
 
+
+
 @app.route('/queries', methods=["GET", "POST"])
 @login_required
 def queries():
@@ -374,6 +377,7 @@ def my_streamlit_app():
 
 
 @app.route('/stockinfo', methods=['GET', 'POST'])
+@login_required
 def stockinfo():
     if request.method == 'POST':
         # Retrieve the user input
@@ -392,6 +396,7 @@ def stockinfo():
 
 
 @app.route('/companyprofile', methods=['GET', 'POST'])
+@login_required
 def companyprofile():
     if request.method == 'POST':
         # Retrieve the user input
@@ -405,3 +410,38 @@ def companyprofile():
     else:
         return render_template('companyprofile.html')
        
+
+@app.route('/stocklists', methods=['GET'])
+@login_required
+def stocklists():
+    # Fetch real-time stock data from API
+    url = 'https://financialmodelingprep.com/api/v3/stock/list?apikey=bf2c4cabdc8683a6350556ad440a4460'
+    response = requests.get(url, verify=certifi.where())
+    data = json.loads(response.content)
+    
+    # Get filter and search parameters from request
+    min_price = request.args.get('min_price')
+    max_price = request.args.get('max_price')
+    symbol = request.args.get('symbol')
+    
+    # Filter stock data by price
+    
+    if min_price is not None:
+        data = [s for s in data if s['price'] is not None and float(s['price']) >= float(min_price)]
+    if max_price is not None:
+        data = [s for s in data if s['price'] is not None and float(s['price']) <= float(max_price)]
+    
+    # Search for stock information by symbol
+    if symbol:
+        data = [s for s in data if s['symbol'] == symbol]
+    
+    # Pagination
+    page = request.args.get(get_page_parameter(), type=int, default=1)
+    per_page = 50
+    offset = (page - 1) * per_page
+    total = len(data)
+    pagination = Pagination(page=page, per_page=per_page, total=total, css_framework='bootstrap5')
+    
+    # Render template with stock data
+    return render_template('stocklists.html', data=data[offset:offset+per_page], min_price=min_price, max_price=max_price, symbol=symbol, pagination=pagination)
+

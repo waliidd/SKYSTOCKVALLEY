@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block body%}
+{% if (current_user.is_authenticated and current_user.UserType == 'investor') %}
 <div class="container">
     <form action="{{url_for('queries')}}" method="post">
         {% for field in form %}
@@ -12,20 +13,26 @@
         {{field}}<br>
 
         {%endif%}
-        
-    {%endfor%}
-    <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
-    <input type="submit" value="submit">
+
+        {%endfor%}
+        <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+        <input type="submit" value="submit">
     </form>
     <br>
     {% if current_user.UserType == 'investor' %}
-        {%for topic in current_user.get_own_queries()%}
-            <h2><a href="{{url_for('query_view', topic_id=topic.id)}}">{{topic.title}}</a></h2>
-        {%endfor%}
+    {%for topic in current_user.get_own_queries()%}
+    <h2><a href="{{url_for('query_view', topic_id=topic.id)}}">{{topic.title}}</a></h2>
+    {%endfor%}
     {% else %}
-        {%for topic in queries%}
-            <h2><a href="{{url_for('query_view', topic_id=topic.id)}}">{{topic.title}}</a></h2>
-        {%endfor%}
+    {%for topic in queries%}
+    <h2><a href="{{url_for('query_view', topic_id=topic.id)}}">{{topic.title}}</a></h2>
+    {%endfor%}
     {% endif %}
 </div>
+{% else %}
+<div class="container mt-5">
+    <h1 class="text-center">Access Denied</h1>
+    <h3 class="text-center">Please <a href="{{url_for('login')}}">login</a> to access this page</h3>
+</div>
+{% endif %}
 {%endblock%}
