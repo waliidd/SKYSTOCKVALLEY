@@ -1,5 +1,9 @@
 {% extends "base.html" %}
-
+<style>
+    .form-label {
+        font-weight: bold;
+    }
+</style>
 {% block body%}
 <div class="container my-5">
     <div class="row justify-content-center">
@@ -16,7 +20,8 @@
                 </div>
 
                 <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
-                <button type="submit" class="btn btn-primary w-100">Log In</button>
+                <button type="submit" class="btn btn-primary w-100"
+                    style="background-color: #c70505;color: #d6d9cf;">Log In</button>
             </form>
 
         </div>
