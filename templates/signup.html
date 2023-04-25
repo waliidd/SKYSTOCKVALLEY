@@ -8,58 +8,89 @@
 {% block body%}
 <div class="" style="padding: 20px;">
     <div class="row col-12" style="padding-bottom: 30px;">
-        <div class="col-lg-6 " style="background-color: rgb(219, 218, 219);">
+        <div class="col-lg-6 " style="background-color: rgb(250, 249, 255);">
             <h2 class="text-center mb-4" style="padding-top: 20px;">Sign Up form<img
                     src="{{url_for('static', filename='images/form.png')}}" class="img-fluid"
                     style=" max-width: 40px;max-height: 40px;padding-left: 10px;"> </h2>
             <form action="{{ url_for('signup') }}" method="post" style="font-weight: bold">
                 <div class="mb-3">
                     <label for="{{ form.Username.id }}" class="form-label">{{ form.Username.label }}</label>
-                    {{ form.Username(class="form-control", id=form.Username.id, placeholder="Enter your username") }}
-                </div>
-                <div class="mb-3">
-                    <label for="{{ form.FirstName.id }}" class="form-label">{{
-                        form.FirstName.label }}</label>
-                    {{ form.FirstName(class="form-control", id=form.FirstName.id, placeholder="Enter your first name")
-                    }}
-                </div>
-                <div class="mb-3">
-                    <label for="{{ form.LastName.id }}" class="form-label">{{ form.LastName.label }}</label>
-                    {{ form.LastName(class="form-control", id=form.LastName.id, placeholder="Enter your last name") }}
-                </div>
-                <div class="mb-3">
-                    <label for="{{ form.Password.id }}" class="form-label">{{ form.Password.label }}</label>
-                    {{ form.Password(class="form-control", id=form.Password.id, placeholder="Enter your password") }}
-                </div>
-                <div class="mb-3">
-                    <label for="{{ form.ContactNumber.id }}" class="form-label">{{ form.ContactNumber.label }}</label>
-                    {{ form.ContactNumber(class="form-control", id=form.ContactNumber.id,
-                    placeholder="Enter your contact number") }}
-                </div>
-                <div class="mb-3">
-                    <label for="{{ form.EmailAddress.id }}" class="form-label">{{ form.EmailAddress.label }}</label>
-                    {{ form.EmailAddress(class="form-control", id=form.EmailAddress.id,
-                    placeholder="Enter your email address") }}
-                    <!-- <div class="form-text">Please enter a valid email address.</div> -->
+                    <input type="text" name="{{ form.Username.name }}" class="form-control" id="{{ form.Username.id }}"
+                        placeholder="Enter your username" required minlength="5" maxlength="20"
+                        pattern="^[a-zA-Z0-9_]+$"
+                        title="Username should be 5-20 characters long and can only contain letters, numbers, and underscores">
+                    <div class="invalid-feedback"></div>
                 </div>
 
                 <div class="mb-3">
-                    <label for="{{ form.Age.id }}" class="form-label">{{ form.Age.label }}</label>
-                    {{ form.Age(class="form-control", id=form.Age.id, placeholder="Enter your age") }}
+                    <label for="{{ form.FirstName.id }}" class="form-label">{{ form.FirstName.label }}</label>
+                    <input type="text" name="{{ form.FirstName.name }}" class="form-control"
+                        id="{{ form.FirstName.id }}" placeholder="Enter your first name" required minlength="2"
+                        maxlength="50" pattern="^[a-zA-Z]+$" title="Please enter a valid first name (letters only)">
+
                 </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.LastName.id }}" class="form-label">{{ form.LastName.label }}</label>
+                    <input type="text" name="{{ form.LastName.name }}" class="form-control" id="{{ form.LastName.id }}"
+                        placeholder="Enter your last name" required minlength="2" maxlength="50" pattern="^[a-zA-Z]+$"
+                        title="Please enter a valid last name (letters only)">
+
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.Password.id }}" class="form-label">{{ form.Password.label }}</label>
+                    <input type="password" name="{{ form.Password.name }}" class="form-control"
+                        id="{{ form.Password.id }}" placeholder="Enter your password" required minlength="8"
+                        maxlength="20" pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d@$!%*?&]{8,}$"
+                        title="Password must be at least 8 characters, including at least one uppercase letter, one lowercase letter, and one number">
+                    <div class="invalid-feedback"></div>
+                </div>
+
+
+
+                <div class="mb-3">
+                    <label for="{{ form.ContactNumber.id }}" class="form-label">{{ form.ContactNumber.label }}</label>
+                    <input type="tel" name="{{ form.ContactNumber.name }}" class="form-control"
+                        id="{{ form.ContactNumber.id }}" placeholder="Enter your contact number" required minlength="8"
+                        maxlength="8" pattern="^\+?\d{8,8}$" title="Please enter a valid phone number (8 digits)">
+
+                </div>
+
+
+
+                <div class="mb-3">
+                    <label for="{{ form.EmailAddress.id }}" class="form-label">{{ form.EmailAddress.label }}</label>
+                    <input type="email" name="{{ form.EmailAddress.name }}" class="form-control"
+                        id="{{ form.EmailAddress.id }}" placeholder="Enter your email address" required
+                        pattern="[a-z0-9_]+@[a-z0-9.-]+\.[a-z]{2,}$" title="Please enter a valid email address">
+                    <div class="invalid-feedback"></div>
+                </div>
+
+
+                <div class="mb-3">
+                    <label for="{{ form.Age.id }}" class="form-label">{{ form.Age.label }}</label>
+                    <input type="text" name="{{ form.Age.name }}" class="form-control" id="{{ form.Age.id }}"
+                        placeholder="Enter your age" required minlength="2" maxlength="2"
+                        pattern="^(1[8-9]|[2-9][0-9])$" title="Please enter a valid age (2 digits)">
+                    <div class="invalid-feedback"></div>
+                </div>
+
+
                 <div class="mb-3">
                     <label for="{{ form.Gender.id }}" class="form-label">{{ form.Gender.label }}</label>
                     {{ form.Gender(class="form-select", id=form.Gender.id, placeholder="Select your gender") }}
                 </div>
                 <div class="mb-3">
                     <label for="{{ form.UserType.id }}" class="form-label">{{ form.UserType.label }}</label>
-                    {{ form.UserType(class="form-select", id=form.UserType.id, placeholder="Select your user type") }}
+                    {{ form.UserType(class="form-select", id=form.UserType.id, placeholder="Select your user type")
+                    }}
                 </div>
                 <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
                 <div class="text-center">
                     <button type="submit" class="btn btn-primary btn-lg"
                         style="background-color: #c70505;color: #d6d9cf;">
-                        Register</button>
+                        <b>Register</b></button>
                 </div>
             </form>
         </div>
@@ -69,7 +100,7 @@
             letter-spacing: 2px;
             word-spacing: 2px;
             color: #7a0000;
-            font-weight: 700;padding-left: 55px;background-color:rgb(68, 207, 211);">
+            font-weight: 700;padding-left: 55px;background-color:rgb(205, 206, 218);">
                 <br>SKYSTOCKVALLEY <img src="{{url_for('static', filename='images/profits.png')}}" class="img-fluid"
                     style=" max-width:70%;max-height: 130px;">
                 <br><br><br>Get

@@ -104,15 +104,6 @@ class User(db.Model, UserMixin):
 
     messages = db.relationship('Message', backref='author')
 
-# Password = db.Column(db.String, nullable=False,
-#     info={'form_field_class': PasswordField('Password', validators=[
-#         DataRequired(),
-#         Length(min=8, max=30),
-#         Regexp(
-#             "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+])",
-#             message="Password must include at least one lowercase letter, one uppercase letter, one number, and one special character"
-#         )
-#     ])})
 
     def get_own_queries(self):
         messages = db.session.query(Message).filter(
