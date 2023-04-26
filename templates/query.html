@@ -1,34 +1,34 @@
 {% extends "base.html" %}
 
 {% block body%}
-{% if (current_user.is_authenticated and current_user.UserType == 'investor') %}
-<div class="container">
-    <form action="{{url_for('queries')}}" method="post">
-        {% for field in form %}
+{% if (current_user.is_authenticated ) %}
+    <div class="container">
+        <form action="{{url_for('queries')}}" method="post">
+            {% for field in form %}
 
-        {% if field.name in ["csrf_token"] %}
+            {% if field.name in ["csrf_token"] %}
 
-        {%else%}
-        {{field.label}}<br>
-        {{field}}<br>
+            {%else%}
+            {{field.label}}<br>
+            {{field}}<br>
 
-        {%endif%}
+            {%endif%}
 
-        {%endfor%}
-        <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
-        <input type="submit" value="submit">
-    </form>
-    <br>
-    {% if current_user.UserType == 'investor' %}
-    {%for topic in current_user.get_own_queries()%}
-    <h2><a href="{{url_for('query_view', topic_id=topic.id)}}">{{topic.title}}</a></h2>
-    {%endfor%}
-    {% else %}
-    {%for topic in queries%}
-    <h2><a href="{{url_for('query_view', topic_id=topic.id)}}">{{topic.title}}</a></h2>
-    {%endfor%}
-    {% endif %}
-</div>
+            {%endfor%}
+            <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+            <input type="submit" value="submit">
+        </form>
+        <br>
+        {% if current_user.UserType == 'investor' %}
+            {%for topic in current_user.get_own_queries()%}
+            <h2><a href="{{url_for('query_view', topic_id=topic.id)}}">{{topic.title}}</a></h2>
+            {%endfor%}
+        {% else %}
+            {%for topic in queries%}
+            <h2><a href="{{url_for('query_view', topic_id=topic.id)}}">{{topic.title}}</a></h2>
+            {%endfor%}
+        {% endif %}
+    </div>
 {% else %}
 <div class="container mt-5">
     <h1 class="text-center">Access Denied</h1>

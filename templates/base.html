@@ -53,7 +53,7 @@
                         <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
                             <li><a class="dropdown-item" href="{{url_for('stockinfo')}}">Stocks</a></li>
                             <li><a class=" dropdown-item" href="{{url_for('stocklists')}}">Available Stocks</a></li>
-                            <li><a class="dropdown-item" href="#">Deposit</a></li>
+                            <li><a class="dropdown-item" href="{{url_for('deposit')}}">Deposit</a></li>
                             <li><a class="dropdown-item" href="{{url_for('my_streamlit_app')}}">Stocks Analysis</a></li>
                             <li><a class="dropdown-item" href="{{url_for('companyprofile')}}">Company Profile</a></li>
                         </ul>
@@ -70,7 +70,7 @@
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link " href="#" tabindex="-1">My Portfolio</a>
+                        <a class="nav-link " href="{{url_for('portfolio')}}" tabindex="-1">My Portfolio</a>
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"

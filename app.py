@@ -39,8 +39,8 @@ import yfinance as yf
 from flask_paginate import Pagination, get_page_parameter
 from wtforms import PasswordField, validators
 from wtforms.validators import DataRequired, Length, Regexp
-
-
+import datetime
+import uuid
 # from functions.userprofile import userprofile
 
 # create the extension
@@ -83,7 +83,18 @@ app.register_blueprint(openaccess)
 app.register_blueprint(newsinfo)
 app.register_blueprint(privateaccess)
 
+class Deposit(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    DepositReference = db.Column(db.String)
+    DepositAmount = db.Column(db.Integer, nullable=False)
+    DepositDate = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+    InvestorID = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
 
+class Portfolio(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    InvestorID = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    CompanyCode = db.Column(db.String, nullable=False)
+    Shares = db.Column(db.Integer, nullable=False)
 
 class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
@@ -101,8 +112,17 @@ class User(db.Model, UserMixin):
     UserType = db.Column(db.String, nullable=False,
     info={'choices': [('investor', 'Investor'), ('investment_adviser', 'Investment Adviser')], },)
     is_admin = db.Column(db.Boolean, default=False)
-
+    balance = db.Column(db.Integer, default=0) # store in cents to avoid float errors
+    deposits = db.relationship('Deposit', backref='investor')
+    portfolios = db.relationship('Portfolio', backref='investor', cascade="all, delete-orphan")
     messages = db.relationship('Message', backref='author')
+
+
+    def has_portfolio(self, symbol):
+        for portfolio in self.portfolios:
+            if portfolio.CompanyCode == symbol:
+                return portfolio
+        return False
 
 
     def get_own_queries(self):
@@ -111,6 +131,9 @@ class User(db.Model, UserMixin):
             Message.type == "topic",
             Message.privacy == "private").all()
         return messages
+    
+    def get_balance(self):
+        return self.balance / 100
 
 class Message(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -350,6 +373,38 @@ def query_view(topic_id):
     context = locals()
     return render_template("view_query_topic.html", **context)
 
+@app.route('/queries/delete/<qid>', methods=["GET"])
+@login_required
+def delete_query(qid):
+    next_url = request.args.get('next')
+    query = Message.query.get(qid)
+    if not query:
+        return 'wrong id'
+    if current_user.id == query.author_id:
+        db.session.delete(query)
+        db.session.commit()
+    else:
+        return 'no permission'
+    return redirect(next_url)
+
+@app.route('/queries/edit/<mid>', methods=["POST"])
+@login_required
+def edit_message(mid):
+    next_url = request.form['next']
+    query = Message.query.get(mid)
+    if not query:
+        return 'wrong id'
+    if current_user.id == query.author_id:
+        query.description = request.form['description']
+        try:
+            if 'title' in request.form:
+                query.title = request.form['title']
+        except:
+            pass
+        db.session.commit()
+    else:
+        return 'no permission'
+    return redirect(next_url)
 
 @app.route('/stocks', methods=["GET", "POST"])
 @login_required
@@ -446,3 +501,105 @@ def stocklists():
     # Render template with stock data
     return render_template('stocklists.html', data=data[offset:offset+per_page], min_price=min_price, max_price=max_price, symbol=symbol, pagination=pagination)
 
+
+
+
+# class Transaction(db.Model):
+#     id = db.Column(db.Integer, primary_key=True)
+#     share_price = db.Column(db.Float(precision=2), nullable=False)
+#     quantity = db.Column(db.Integer, nullable=False)
+#     price = db.Column(db.Float(precision=2), nullable=False)
+#     fees = db.Column(db.Float(precision=2), nullable=False)
+#     total = db.Column(db.Float(precision=2), nullable=False)
+#     transaction_date = db.Column(db.Date, nullable=False)
+#     deposit_id = db.Column(db.Integer, db.ForeignKey('deposit.id'), nullable=False)
+#     stock_id = db.Column(db.Integer, db.ForeignKey('stock.id'), nullable=False)
+    
+#     deposit = db.relationship('Deposit', backref=db.backref('transactions', lazy=True))
+#     stock = db.relationship('Stock', backref=db.backref('transactions', lazy=True))
+
+
+#  Define the root route
+@app.route('/deposit')
+@login_required
+def deposit():
+    return render_template('deposit.html')
+
+@app.route('/deposit-amount', methods=['POST'])
+@login_required
+def deposit_amount():
+    if request.method == 'POST':
+        amount_in_cents = int(request.form['number']) * 100
+        if current_user.balance is None:
+            current_user.balance = 0
+
+        current_user.balance += amount_in_cents 
+
+        deposit = Deposit(
+            DepositReference=str(uuid.uuid4()),
+            DepositAmount=amount_in_cents,
+        )
+        current_user.deposits.append(deposit)
+        db.session.commit()
+        return redirect(url_for('deposit'))
+
+def get_share_data(symbol):
+    url = f'https://financialmodelingprep.com/api/v3/quote/{symbol}?apikey=bf2c4cabdc8683a6350556ad440a4460'
+    response = requests.get(url, verify=certifi.where())
+    data = json.loads(response.content)
+    return data
+@app.route('/portfolio')
+@login_required
+def portfolio():
+    context = {
+        'get_share_data': get_share_data
+    }
+    return render_template('portfolio.html',**context)
+
+
+@app.route('/buy-shares', methods=['POST'])
+@login_required
+def buy_shares():
+    if request.method == 'POST':
+        shares = int(request.form['stock_shares'])
+        symbol = request.form['stock_symbol']
+        price = float(request.form['stock_price'])
+        price_cents = int(price * 100)
+
+        if (price_cents * shares > current_user.balance):
+            return redirect(url_for('stockinfo'))
+        
+        current_user.balance -= (price_cents * shares)
+        portfolio = current_user.has_portfolio(symbol)
+        if portfolio:
+            portfolio.Shares += shares
+        else:
+            portfolio = Portfolio(
+                CompanyCode=symbol,
+                Shares=shares
+            )
+            current_user.portfolios.append(portfolio)
+        db.session.commit()
+        return redirect(url_for('stockinfo'))
+    
+
+@app.route('/sell-shares', methods=['POST'])
+@login_required
+def sell_shares():
+    if request.method == 'POST':
+        shares = int(request.form['stock_shares'])
+        symbol = request.form['stock_symbol']
+        price = float(request.form['stock_price'])
+        price_cents = int(price * 100)
+
+        actual_portfolio = current_user.has_portfolio(symbol)
+        if (shares > actual_portfolio.Shares):
+            return redirect(url_for('portfolio')) 
+        
+        current_user.balance += (price_cents * shares)
+        actual_portfolio.Shares -= shares
+
+        if actual_portfolio.Shares == 0:
+            db.session.delete(actual_portfolio)
+        db.session.commit()
+        return redirect(url_for('portfolio'))

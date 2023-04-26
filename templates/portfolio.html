@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block body%}
+{% if (current_user.is_authenticated ) %}
+<div class="container">
+    <h1>Portfolio section</h1>
+    <p>Balance: {{current_user.get_balance()}}</p>
+    <table>
+        <tr>
+            <tr>
+                <th>Company code</th>
+                <th>Shares</th>
+                <th>Share value</th>
+                <th>Total value</th>
+                <th></th>
+            </tr>
+            {%for portfolio in current_user.portfolios%}
+            {%set stock = get_share_data(portfolio.CompanyCode)[0]%}
+            {%set share_value = stock.price%}
+                <td>{{portfolio.CompanyCode}}</td>
+                <td>{{portfolio.Shares}}</td>
+                <td>{{share_value}}</td>
+                <td>{{share_value * portfolio.Shares}}</td>
+                <td>
+                    <form method="POST" action="{{url_for('sell_shares')}}" class="form-control">
+                        <input type="number" placeholder="no. shares" name="stock_shares">
+                        <input type="hidden" value="{{portfolio.CompanyCode}}" name="stock_symbol">
+                        <input type="hidden" value="{{share_value}}" name="stock_price">
+                        <input type="submit" value="sell" class="btn btn-primary btn-xs">
+                        <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+                    </form>
+                </td>
+            {%endfor%}
+        </tr>
+    </table>
+</div>
+{% else %}
+<div class="container mt-5">
+    <h1 class="text-center">Access Denied</h1>
+    <h3 class="text-center">Please <a href="{{url_for('login')}}">login</a> to access this page</h3>
+</div>
+{% endif %}
+{%endblock%}
