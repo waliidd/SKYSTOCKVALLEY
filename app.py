@@ -561,12 +561,17 @@ def portfolio():
 @login_required
 def buy_shares():
     if request.method == 'POST':
-        shares = int(request.form['stock_shares'])
+        shares_str = request.form['stock_shares']
+        if not shares_str:
+            flash("Please enter a valid number of shares")
+            return redirect(url_for('stockinfo'))
+        shares = int(shares_str)
         symbol = request.form['stock_symbol']
         price = float(request.form['stock_price'])
         price_cents = int(price * 100)
 
         if (price_cents * shares > current_user.balance):
+            flash("Please refill your balance as you do not have sufficient funds to complete your transaction")
             return redirect(url_for('stockinfo'))
         
         current_user.balance -= (price_cents * shares)
@@ -581,6 +586,7 @@ def buy_shares():
             current_user.portfolios.append(portfolio)
         db.session.commit()
         return redirect(url_for('stockinfo'))
+
     
 
 @app.route('/sell-shares', methods=['POST'])

@@ -2,47 +2,80 @@
 
 {% block body%}
 {% if (current_user.is_authenticated and current_user.UserType == 'investor') %}
+<style>
+    label {
+        margin-right: 10px;
+    }
+</style>
+<div class="container mt-5">
 
-<div class="container">
-    <h1>Deposit section</h1>
-    <p>Current balance: {{current_user.get_balance()}}</p>
-</div>
-<div class="container">
-    <form method="POST" action="{{ url_for('deposit_amount') }}" class="form-control">
-        Bank account
-        <input type="number" name="number"><br>
-        CVV
-        <input type="number" name="number"><br>
-        Expiry <input type="number" name="number"><br>/<input type="number" name="number"><br>
-        Amount
-        <input type="number" name="number"><br><br>
-        <input type="submit" value="deposit" class="button">
+
+    <h1 class="mb-4">Deposit Section</h1>
+    <p class="mb-4">Current balance: {{ current_user.get_balance() }}</p>
+
+    <form method="POST" action="{{ url_for('deposit_amount') }}" class="form-control " onsubmit="return validateForm()">
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="account-number">Bank account</label>
+                    <input type="text" name="account-number" id="account-number"
+                        placeholder="Enter account number (maximum 10 digits)" minlength="6" maxlength="10"
+                        pattern="^\+?\d{6,10}$" required
+                        title="Please enter a valid account number (maximum 6-10 digits)."><br>
+                </div>
+                <div class="mb-3">
+                    <label for="cvv">CVV Code </label>
+                    <input type="tel" name="cvv" id="cvv" placeholder="Enter CVV (3 digits)" minlength="3" maxlength="3"
+                        pattern="\d{3}" required title="Please enter a valid CVV (3 digits)."><br>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="expiry">Expiry</label>
+                    <input type="text" name="expiry" id="expiry" placeholder="MM/YY" maxlength="5"
+                        pattern="^(0[1-9]|1[0-2])\/(2[3-9]|[3-9][0-9])$" required
+                        title="Please enter a valid expiry date (12/23)."><br>
+                </div>
+                <div class="mb-3">
+
+
+                    <label for="amount">Amount</label>
+                    <input type="text" name="number" id="number" placeholder="Enter amount (maximum 5 digits)"
+                        minlength="1" maxlength="5" pattern="^\d{1,5}$" required
+                        title=" Please enter a valid amount (maximum 5 digits)."><br><br>
+                </div>
+            </div>
+        </div>
+        <input type="submit" value="Deposit" class="btn btn-primary">
         <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
     </form>
+
     <br><br>
-    <table>
-        <tr>
-            <th>Ref</th>
-            <th>Amount</th>
-            <th>Date</th>
-        </tr>
-        {%for deposit in current_user.deposits%}
-        <tr>
-            <td>
-                {{deposit.DepositReference}}
-            </td>
-            <td>
-                {{deposit.DepositAmount / 100}}
-            </td>
-            <td>
-                {{deposit.DepositDate}}
-            </td>
-        </tr>
-        {%endfor%}
-    </table>
+    <div class="table-responsive">
+        <table class="table table-striped">
+
+            <thead>
+                <tr>
+                    <th>Ref</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {%for deposit in current_user.deposits%}
+                <tr>
+                    <td>{{deposit.DepositReference}}</td>
+                    <td>{{deposit.DepositAmount / 100}}</td>
+                    <td>{{deposit.DepositDate}}</td>
+                </tr>
+                {%endfor%}
+            </tbody>
+        </table>
+    </div>
+
+
 </div>
-
-
 
 {% else %}
 <div class="container mt-5">
