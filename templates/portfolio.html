@@ -1,39 +1,71 @@
 {% extends "base.html" %}
 
 {% block body%}
+
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        .portfolio-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .balance {
+            font-size: 24px;
+            color: green;
+        }
+    </style>
+</head>
 {% if (current_user.is_authenticated ) %}
+
 <div class="container">
-    <h1>Portfolio section</h1>
-    <p>Balance: {{current_user.get_balance()}}</p>
-    <table>
-        <tr>
+    <h1 class="portfolio-title">Portfolio section</h1>
+    <p class="balance">Balance: {{current_user.get_balance()}}</p>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th><i class="fa fa-barcode"></i> Company code</th>
+                    <th><i class="fa fa-sort-numeric-asc"></i> Shares</th>
+                    <th><i class="fa fa-line-chart"></i> Share value</th>
+                    <th><i class="fa fa-money"></i> Total value</th>
+                    <th></th>
+                </tr>
+            </thead>
             <tr>
-                <th>Company code</th>
-                <th>Shares</th>
-                <th>Share value</th>
-                <th>Total value</th>
-                <th></th>
-            </tr>
-            {%for portfolio in current_user.portfolios%}
-            {%set stock = get_share_data(portfolio.CompanyCode)[0]%}
-            {%set share_value = stock.price%}
+                {%for portfolio in current_user.portfolios%}
+                {%set stock = get_share_data(portfolio.CompanyCode)[0]%}
+                {%set share_value = stock.price%}
                 <td>{{portfolio.CompanyCode}}</td>
                 <td>{{portfolio.Shares}}</td>
                 <td>{{share_value}}</td>
                 <td>{{share_value * portfolio.Shares}}</td>
                 <td>
-                    <form method="POST" action="{{url_for('sell_shares')}}" class="form-control">
-                        <input type="number" placeholder="no. shares" name="stock_shares">
-                        <input type="hidden" value="{{portfolio.CompanyCode}}" name="stock_symbol">
-                        <input type="hidden" value="{{share_value}}" name="stock_price">
-                        <input type="submit" value="sell" class="btn btn-primary btn-xs">
-                        <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+                    <form method="POST" action="{{url_for('sell_shares')}}" class="form-inline">
+                        <div class="input-group">
+                            <input type="number" placeholder="No. of shares" name="stock_shares" class="form-control"
+                                required min="1">
+                            <input type="hidden" value="{{portfolio.CompanyCode}}" name="stock_symbol">
+                            <input type="hidden" value="{{share_value}}" name="stock_price">
+                            <button type="submit" class="btn btn-primary">Sell</button>
+                            <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+                        </div>
                     </form>
                 </td>
+            </tr>
             {%endfor%}
-        </tr>
-    </table>
+            </tr>
+        </table>
+    </div>
+
+
 </div>
+
+
+
+
 {% else %}
 <div class="container mt-5">
     <h1 class="text-center">Access Denied</h1>
