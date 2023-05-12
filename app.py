@@ -1,47 +1,25 @@
-from functools import wraps
-import certifi
-from flask import Flask, request, redirect, session, url_for, flash,jsonify
+from flask import Flask, request, redirect, session, url_for, flash, render_template
+from flask_login import LoginManager, login_required, login_user, logout_user
+from flask_login import AnonymousUserMixin, UserMixin, current_user
+from wtforms.fields import EmailField, PasswordField, StringField, TextAreaField
+from wtforms.validators import Email, DataRequired
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate, current
-import sqlalchemy
-from wtforms_alchemy import ModelForm
 from flask_wtf import FlaskForm
 from flask_wtf.csrf import CSRFProtect
-from flask import render_template
-from wtforms.fields import EmailField
-from wtforms.fields import PasswordField
-from wtforms.fields import StringField
-from wtforms.fields import TextAreaField
-from wtforms.validators import Email
-from wtforms.validators import DataRequired
-from flask_login import LoginManager, login_required
-from flask_login import login_user
-from flask_login import logout_user
-from flask_login import AnonymousUserMixin
-from flask_login import UserMixin
-from flask_login import current_user
-from newsapi import NewsApiClient
+from wtforms_alchemy import ModelForm
+from flask_paginate import Pagination, get_page_parameter
+
 from functions.openaccess import openaccess
 from functions.news import newsinfo
-from functions.privateaccess import privateaccess
+from functools import wraps
+import certifi
 import subprocess
 import requests
-from urllib.request import urlopen
-# stock packages
-import streamlit as st
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
-import json
-import plotly
-import plotly.express as px
-import yfinance as yf
-from flask_paginate import Pagination, get_page_parameter
-from wtforms import PasswordField, validators
-from wtforms.validators import DataRequired, Length, Regexp
 import datetime
 import uuid
-# from functions.userprofile import userprofile
+import json
+import yfinance as yf
 
 # create the extension
 db = SQLAlchemy()
@@ -51,10 +29,8 @@ login_manager = LoginManager()
 
 # create the app
 app = Flask(__name__, static_url_path='/static/images/')
-# configure the SQLite database, relative to the app instance folder
-# app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///stockvalley.db"
-# app.config["SECRET_KEY"] = "uhfweiufhew"
 
+# app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///stockvalley.db"
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mssql+pymssql://sa:sqlserver@localhost/StockMarket'
 app.config["SECRET_KEY"] = "uhfweiufhew"
 
@@ -74,49 +50,60 @@ def flash_errors(form):
                 error
             ), 'error')
 
+
 @app.before_first_request
 def create_tables():
     db.create_all()
 
-# app.register_blueprint(openaccess, url_prefix="/")
+
 app.register_blueprint(openaccess)
 app.register_blueprint(newsinfo)
-app.register_blueprint(privateaccess)
+
 
 class Deposit(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     DepositReference = db.Column(db.String)
     DepositAmount = db.Column(db.Integer, nullable=False)
     DepositDate = db.Column(db.DateTime, default=datetime.datetime.utcnow)
-    InvestorID = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    InvestorID = db.Column(
+        db.Integer, db.ForeignKey('user.id'), nullable=False)
+
 
 class Portfolio(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    InvestorID = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    InvestorID = db.Column(
+        db.Integer, db.ForeignKey('user.id'), nullable=False)
     CompanyCode = db.Column(db.String, nullable=False)
     Shares = db.Column(db.Integer, nullable=False)
 
+
 class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
-    Username = db.Column(db.String, unique=False, nullable=False, info={'validators': [DataRequired()]})
-    FirstName = db.Column(db.String, nullable=False,  info={'validators': [DataRequired()]})
-    LastName = db.Column(db.String, nullable=False,  info={'validators': [DataRequired()]})
+    Username = db.Column(db.String, unique=False, nullable=False, info={
+                         'validators': [DataRequired()]})
+    FirstName = db.Column(db.String, nullable=False,  info={
+                          'validators': [DataRequired()]})
+    LastName = db.Column(db.String, nullable=False,  info={
+                         'validators': [DataRequired()]})
     Password = db.Column(db.String, nullable=False,
-    info={'form_field_class': PasswordField})
-    ContactNumber = db.Column(db.Integer, nullable=False,  info={'validators': [DataRequired()]})
+                         info={'form_field_class': PasswordField})
+    ContactNumber = db.Column(db.Integer, nullable=False,  info={
+                              'validators': [DataRequired()]})
     EmailAddress = db.Column(db.String, unique=False, nullable=False,
-    info={'form_field_class': EmailField, 'validators': [Email(), DataRequired()]})
-    Age = db.Column(db.Integer, nullable=False, info={'validators': [DataRequired()]})
+                             info={'form_field_class': EmailField, 'validators': [Email(), DataRequired()]})
+    Age = db.Column(db.Integer, nullable=False, info={
+                    'validators': [DataRequired()]})
     Gender = db.Column(db.String, nullable=False,
-    info={'choices': [('male', 'Male'), ('female', 'Female')], },)
+                       info={'choices': [('male', 'Male'), ('female', 'Female')], },)
     UserType = db.Column(db.String, nullable=False,
-    info={'choices': [('investor', 'Investor'), ('investment_adviser', 'Investment Adviser')], },)
+                         info={'choices': [('investor', 'Investor'), ('investment_adviser', 'Investment Adviser')], },)
     is_admin = db.Column(db.Boolean, default=False)
-    balance = db.Column(db.Integer, default=0) # store in cents to avoid float errors
+    # store in cents to avoid float errors
+    balance = db.Column(db.Integer, default=0)
     deposits = db.relationship('Deposit', backref='investor')
-    portfolios = db.relationship('Portfolio', backref='investor', cascade="all, delete-orphan")
+    portfolios = db.relationship(
+        'Portfolio', backref='investor', cascade="all, delete-orphan")
     messages = db.relationship('Message', backref='author')
-
 
     def has_portfolio(self, symbol):
         for portfolio in self.portfolios:
@@ -124,39 +111,38 @@ class User(db.Model, UserMixin):
                 return portfolio
         return False
 
-
     def get_own_queries(self):
         messages = db.session.query(Message).filter(
             Message.author_id == current_user.id,
             Message.type == "topic",
             Message.privacy == "private").all()
         return messages
-    
+
     def get_balance(self):
         return self.balance / 100
+
 
 class Message(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String, )
     description = db.Column(db.String,)
-    privacy = db.Column(db.String, nullable=False, default="public") # public, private
-    type = db.Column(db.String, nullable=False, default="message") # message, topic
-    topic_id = db.Column(db.Integer, ) # if message
+    privacy = db.Column(db.String, nullable=False,
+                        default="public")  # public, private
+    type = db.Column(db.String, nullable=False,
+                     default="message")  # message, topic
+    topic_id = db.Column(db.Integer, )  # if message
     author_id = db.Column(db.Integer, db.ForeignKey('user.id'))
-
 
     def get_author(self):
         return db.session.query(User).get(self.author_id)
 
     def get_topic_messages(self):
-        messages = db.session.query(Message).filter(Message.topic_id == self.id).all()
+        messages = db.session.query(Message).filter(
+            Message.topic_id == self.id).all()
         return messages
 
     def is_current_user_author(self):
         return current_user.id == self.author_id
-
-    
-    
 
 
 @login_manager.user_loader
@@ -168,13 +154,13 @@ def user_loader(user_id):
     """
     return User.query.get(user_id)
 
+
 class AnonymousUser(AnonymousUserMixin):
     """Anonymous user class"""
 
     def __init__(self):
         self.Username = "guest"
         self.email = "<anonymous-user-no-email>"
-
 
     @property
     def is_admin(self):
@@ -183,15 +169,16 @@ class AnonymousUser(AnonymousUserMixin):
     def __repr__(self):
         return f"<AnonymousUser {self.Username}>"
 
+
 login_manager.anonymous_user = AnonymousUser
 login_manager.login_view = 'login'
-
 
 
 class UserForm(ModelForm, FlaskForm):
     class Meta:
         model = User
         exclude = ['is_admin']
+
 
 @app.route('/signup', methods=["GET", "POST"])
 def signup():
@@ -200,14 +187,13 @@ def signup():
     if request.method == "POST":
         if form.validate_on_submit():
             user = User()
-            form.populate_obj(user) 
+            form.populate_obj(user)
             db.session.add(user)
             db.session.commit()
             return redirect(url_for('login'))
         else:
             flash_errors(form)
             return redirect(url_for('login'))
-    
 
     context = locals()
     return render_template("signup.html", **context)
@@ -217,13 +203,15 @@ class LoginForm(FlaskForm):
     email = EmailField(validators=[DataRequired()])
     password = PasswordField(validators=[DataRequired()])
 
+
 @app.route('/login', methods=["GET", "POST"])
 def login():
     form = LoginForm()
 
     if request.method == "POST":
         if form.validate_on_submit():
-            user = db.session.query(User).filter(User.EmailAddress == form.email.data).first()
+            user = db.session.query(User).filter(
+                User.EmailAddress == form.email.data).first()
             if user is None:
                 flash('User does not exists')
                 return redirect(url_for('home'))
@@ -236,18 +224,20 @@ def login():
                     flash('Wrong password')
                     return redirect(url_for('login'))
 
-
     context = locals()
     return render_template("login.html", **context)
+
 
 @app.route('/logout', methods=["GET", "POST"])
 def logout():
     logout_user()
     return redirect(url_for('home'))
 
+
 @app.route('/', methods=["GET", "POST"])
 def home():
     return render_template("home.html")
+
 
 @app.route('/profile', methods=["GET", "POST"])
 @login_required
@@ -266,8 +256,10 @@ class TopicForm(FlaskForm):
     title = StringField(validators=[DataRequired()])
     description = TextAreaField(validators=[DataRequired()])
 
+
 class MessageForm(FlaskForm):
     message = TextAreaField(validators=[DataRequired()])
+
 
 @app.route('/forum', methods=["GET", "POST"])
 @login_required
@@ -276,7 +268,7 @@ def forum():
     if request.method == "POST":
         if form.validate_on_submit():
             topic = Message(
-                title=form.title.data, 
+                title=form.title.data,
                 description=form.description.data,
                 type="topic",
                 author_id=current_user.id)
@@ -284,8 +276,9 @@ def forum():
             db.session.commit()
         else:
             flash_errors(form)
-    topics = db.session.query(Message).filter(Message.type=='topic', Message.privacy=='public').all()
-    
+    topics = db.session.query(Message).filter(
+        Message.type == 'topic', Message.privacy == 'public').all()
+
     context = locals()
     return render_template("forum.html", **context)
 
@@ -319,8 +312,6 @@ def forum_view(topic_id):
     return render_template("view_forum_topic.html", **context)
 
 
-
-
 @app.route('/queries', methods=["GET", "POST"])
 @login_required
 def queries():
@@ -328,7 +319,7 @@ def queries():
     if request.method == "POST":
         if form.validate_on_submit():
             topic = Message(
-                title=form.title.data, 
+                title=form.title.data,
                 description=form.description.data,
                 type="topic",
                 author_id=current_user.id,
@@ -337,10 +328,11 @@ def queries():
             db.session.commit()
         else:
             flash_errors(form)
-    queries = db.session.query(Message).filter(Message.type=="topic", 
-    Message.privacy=='private').all()
+    queries = db.session.query(Message).filter(Message.type == "topic",
+                                               Message.privacy == 'private').all()
     context = locals()
     return render_template("query.html", **context)
+
 
 @app.route('/queries/view/<topic_id>', methods=["GET", "POST"])
 @login_required
@@ -351,8 +343,8 @@ def query_view(topic_id):
         flash('topic does not exists')
         return redirect(url_for('queries'))
     elif (
-        (topic.type != 'topic') and 
-        (topic.privacy != 'private')):
+        (topic.type != 'topic') and
+            (topic.privacy != 'private')):
         if (not (topic.author_id == current_user.id or current_user.UserType == 'investment_adviser')):
             flash('you cannot access this topic')
             return redirect(url_for('queries'))
@@ -373,6 +365,7 @@ def query_view(topic_id):
     context = locals()
     return render_template("view_query_topic.html", **context)
 
+
 @app.route('/queries/delete/<qid>', methods=["GET"])
 @login_required
 def delete_query(qid):
@@ -386,6 +379,7 @@ def delete_query(qid):
     else:
         return 'no permission'
     return redirect(next_url)
+
 
 @app.route('/queries/edit/<mid>', methods=["POST"])
 @login_required
@@ -406,22 +400,6 @@ def edit_message(mid):
         return 'no permission'
     return redirect(next_url)
 
-@app.route('/stocks', methods=["GET", "POST"])
-@login_required
-def stock():
-     msft = yf.Ticker("MSFT")
-     data = msft.history(period="1m", interval="1m")
-     AMZ = yf.Ticker("AMZN")
-     data2 = AMZ.history(period="1m", interval="1m")
-    
-    # pass the information to the template context
-     return render_template("stock.html", data=data,data2=data)
-
-#  Define the root route
-@app.route('/teststock')
-@login_required
-def index():
-    return render_template('teststock.html')
 
 @app.route('/ststock')
 @login_required
@@ -438,17 +416,16 @@ def stockinfo():
     if request.method == 'POST':
         # Retrieve the user input
         symbol = request.form.get('symbol')
-        
+
         # Send a GET request to the FMP API to retrieve stock data
         url = f'https://financialmodelingprep.com/api/v3/quote/{symbol}?apikey=bf2c4cabdc8683a6350556ad440a4460'
         response = requests.get(url, verify=certifi.where())
         data = json.loads(response.content)
-        
+
         # Render the template with the stock data
         return render_template('stockinfo.html', data=data, symbol=symbol)
     else:
         return render_template('stockinfo.html')
-
 
 
 @app.route('/companyprofile', methods=['GET', 'POST'])
@@ -465,7 +442,7 @@ def companyprofile():
         return render_template('companyprofile.html', data=data, symbol=company)
     else:
         return render_template('companyprofile.html')
-       
+
 
 @app.route('/stocklists', methods=['GET'])
 @login_required
@@ -474,56 +451,42 @@ def stocklists():
     url = 'https://financialmodelingprep.com/api/v3/stock/list?apikey=bf2c4cabdc8683a6350556ad440a4460'
     response = requests.get(url, verify=certifi.where())
     data = json.loads(response.content)
-    
+
     # Get filter and search parameters from request
     min_price = request.args.get('min_price')
     max_price = request.args.get('max_price')
     symbol = request.args.get('symbol')
-    
+
     # Filter stock data by price
-    
+
     if min_price is not None:
-        data = [s for s in data if s['price'] is not None and float(s['price']) >= float(min_price)]
+        data = [s for s in data if s['price']
+                is not None and float(s['price']) >= float(min_price)]
     if max_price is not None:
-        data = [s for s in data if s['price'] is not None and float(s['price']) <= float(max_price)]
-    
+        data = [s for s in data if s['price']
+                is not None and float(s['price']) <= float(max_price)]
+
     # Search for stock information by symbol
     if symbol:
         data = [s for s in data if s['symbol'] == symbol]
-    
+
     # Pagination
     page = request.args.get(get_page_parameter(), type=int, default=1)
     per_page = 50
     offset = (page - 1) * per_page
     total = len(data)
-    pagination = Pagination(page=page, per_page=per_page, total=total, css_framework='bootstrap5')
-    
+    pagination = Pagination(page=page, per_page=per_page,
+                            total=total, css_framework='bootstrap5')
+
     # Render template with stock data
     return render_template('stocklists.html', data=data[offset:offset+per_page], min_price=min_price, max_price=max_price, symbol=symbol, pagination=pagination)
 
 
-
-
-# class Transaction(db.Model):
-#     id = db.Column(db.Integer, primary_key=True)
-#     share_price = db.Column(db.Float(precision=2), nullable=False)
-#     quantity = db.Column(db.Integer, nullable=False)
-#     price = db.Column(db.Float(precision=2), nullable=False)
-#     fees = db.Column(db.Float(precision=2), nullable=False)
-#     total = db.Column(db.Float(precision=2), nullable=False)
-#     transaction_date = db.Column(db.Date, nullable=False)
-#     deposit_id = db.Column(db.Integer, db.ForeignKey('deposit.id'), nullable=False)
-#     stock_id = db.Column(db.Integer, db.ForeignKey('stock.id'), nullable=False)
-    
-#     deposit = db.relationship('Deposit', backref=db.backref('transactions', lazy=True))
-#     stock = db.relationship('Stock', backref=db.backref('transactions', lazy=True))
-
-
-#  Define the root route
 @app.route('/deposit')
 @login_required
 def deposit():
     return render_template('deposit.html')
+
 
 @app.route('/deposit-amount', methods=['POST'])
 @login_required
@@ -533,7 +496,7 @@ def deposit_amount():
         if current_user.balance is None:
             current_user.balance = 0
 
-        current_user.balance += amount_in_cents 
+        current_user.balance += amount_in_cents
 
         deposit = Deposit(
             DepositReference=str(uuid.uuid4()),
@@ -543,18 +506,21 @@ def deposit_amount():
         db.session.commit()
         return redirect(url_for('deposit'))
 
+
 def get_share_data(symbol):
     url = f'https://financialmodelingprep.com/api/v3/quote/{symbol}?apikey=bf2c4cabdc8683a6350556ad440a4460'
     response = requests.get(url, verify=certifi.where())
     data = json.loads(response.content)
     return data
+
+
 @app.route('/portfolio')
 @login_required
 def portfolio():
     context = {
         'get_share_data': get_share_data
     }
-    return render_template('portfolio.html',**context)
+    return render_template('portfolio.html', **context)
 
 
 @app.route('/buy-shares', methods=['POST'])
@@ -571,9 +537,10 @@ def buy_shares():
         price_cents = int(price * 100)
 
         if (price_cents * shares > current_user.balance):
-            flash("Please refill your balance as you do not have sufficient funds to complete your transaction")
+            flash(
+                "Please refill your balance as you do not have sufficient funds to complete your transaction")
             return redirect(url_for('stockinfo'))
-        
+
         current_user.balance -= (price_cents * shares)
         portfolio = current_user.has_portfolio(symbol)
         if portfolio:
@@ -587,7 +554,6 @@ def buy_shares():
         db.session.commit()
         return redirect(url_for('stockinfo'))
 
-    
 
 @app.route('/sell-shares', methods=['POST'])
 @login_required
@@ -600,8 +566,8 @@ def sell_shares():
 
         actual_portfolio = current_user.has_portfolio(symbol)
         if (shares > actual_portfolio.Shares):
-            return redirect(url_for('portfolio')) 
-        
+            return redirect(url_for('portfolio'))
+
         current_user.balance += (price_cents * shares)
         actual_portfolio.Shares -= shares
 
