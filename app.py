@@ -12,7 +12,6 @@ from flask_paginate import Pagination, get_page_parameter
 
 from functions.openaccess import openaccess
 from functions.news import newsinfo
-from functools import wraps
 import certifi
 import subprocess
 import requests
