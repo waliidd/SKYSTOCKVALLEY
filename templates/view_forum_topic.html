@@ -1,105 +1,177 @@
 {% extends "base.html" %}
 
 {% block body%}
+
+<style>
+    .description {
+
+        font-size: 20px;
+        color: #120a0a;
+
+    }
+
+    .main {
+        background-color: rgb(200, 189, 189);
+        padding: 10px 0px 35px;
+    }
+
+    .card-body {
+        background-color: blanchedalmond;
+    }
+
+    .card-body:hover {
+        background-color: red;
+    }
+</style>
 {% if (current_user.is_authenticated) %}
-<div class="container">
-    {%set message=topic%}
+<div class="main">
+    <div class="container">
+        {% set message = topic %}
 
-    <h2 id="realtitle-{{message.id}}">{{topic.title}}</h2>
-    <p id="message-{{message.id}}">{{topic.description}}</p>
-    <form id="form-{{message.id}}" style="display: none" action="{{url_for('edit_message', mid=message.id)}}"
-        method="POST">
-        <input id="title-{{message.id}}" value="{{message.title}}" style="display: none" name="title"><br>
-        <textarea name="description">{{message.description}}</textarea>
-        <input name="next" value="{{request.url}}" type="hidden">
-        <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
-        <br>
-        <input type="submit" value="save" class="btn btn-primary">
-    </form>
-    <p>posted by {{topic.get_author().FirstName}} {{topic.get_author().LastName}}</p>
-    {% if message.is_current_user_author() %}
-    <input class="btn btn-warning" id="edit-{{message.id}}" type="button" value="edit" onclick="edit_clicked(this.id)">
-    <input class="btn btn-warning" id="cancel-{{message.id}}" type="button" value="cancel"
-        onclick="cancel_clicked(this.id)" style="display: None;">
-    <a class="btn btn-danger" href="{{url_for('delete_query', qid=message.id,next=request.url)}}">Delete</a>
-    {%endif%}
-    <hr>
-    <form action="{{url_for('forum_view', topic_id=topic.id)}}" method="post">
-        {% for field in form %}
+        <div class="card mt-4">
+            <div class="card-body">
+                <h2 id="realtitle-{{ message.id }}" class="card-title fw-bold">
+                    Title: {{ topic.title }}
+                </h2>
+                <p id="message-{{ message.id }}" class="card-text fw-bold" style="font-size: 20px;">
+                    Description: {{ topic.description }}
+                </p>
 
-        {% if field.name in ["csrf_token"] %}
 
-        {%else%}
-        {{field.label}}<br>
-        {{field}}<br>
+                <h6 class="text-primary fw-bold">Posted by: {{ topic.get_author().FirstName }} {{
+                    topic.get_author().LastName
+                    }}</h6>
 
-        {%endif%}
+                <!-- This will display the edit,delete,cancel button with a form below for the main title if it belongs to the current log in user. -->
 
-        {%endfor%}
-        <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
-        <input type="submit" value="submit">
-    </form>
-    <br><br>
+                {% if message.is_current_user_author() %}
+                <div class="d-grid gap-2 d-md-flex justify-content-md-start  my-4">
+                    <button class="btn btn-warning text-dark me-md-2 fw-bold" id="edit-{{ message.id }}" type="button"
+                        onclick="edit_clicked(this.id)">Edit</button>
+                    <button class="btn btn-primary text-dark me-md-2 fw-bold" id="cancel-{{ message.id }}" type="button"
+                        onclick="cancel_clicked(this.id)" style="display: none;">Cancel</button>
+                    <a class="btn btn-danger fw-bold"
+                        href="{{ url_for('delete_query', qid=message.id, next=request.url) }}">Delete</a>
+                </div>
+                {% endif %}
 
-    {%for message in topic.get_topic_messages()%}
-    <div class="card">
-        <div class="card-body">
-            <p id="message-{{message.id}}">{{message.description}} </p>
-            <form id="form-{{message.id}}" style="display: none" action="{{url_for('edit_message', mid=message.id)}}"
-                method="POST">
-                <textarea name="description">{{message.description}}</textarea>
-                <input name="next" value="{{request.url}}" type="hidden">
-                <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
-                <br>
-                <input type="submit" value="save" class="btn btn-primary">
-            </form>
-            <p>posted by {{message.get_author().FirstName}} {{message.get_author().LastName}}</p>
-            {% if message.is_current_user_author() %}
-            <input class="btn btn-warning" id="edit-{{message.id}}" type="button" value="edit"
-                onclick="edit_clicked(this.id)">
-            <input class="btn btn-warning" id="cancel-{{message.id}}" type="button" value="cancel"
-                onclick="cancel_clicked(this.id)" style="display: None;">
-            <a class="btn btn-danger" href="{{url_for('delete_query', qid=message.id,next=request.url)}}">Delete</a>
-            {%endif%}
+                <form id="form-{{ message.id }}" style="display: none"
+                    action="{{ url_for('edit_message', mid=message.id) }}" method="POST">
+                    <div class="form-group">
+                        <h4><label for="message-title">Message Title:</label></h4>
+                        <div class="input-group mb-3">
+                            <input id="title-{{ message.id }}" value="{{ message.title }}" style="display: none"
+                                name="title" class="form-control ">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <h5> <label for="message-description">Message Description:</label></h5>
+                        <div class="input-group mb-3">
+                            <textarea id="message-description" name="description" class="form-control  ">{{
+                                message.description }}</textarea>
+                        </div>
+                    </div>
+
+                    <input name="next" value="{{ request.url }}" type="hidden">
+                    <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+                    <div class="mb-3">
+                        <input type="submit" value="Save" class="btn btn-primary my-3">
+                    </div>
+                </form>
+            </div>
         </div>
+
+        <!-- This form[ COMMENT FORM ] contains the message label with a description textbox to allow replies for the main topics. -->
+        <form action="{{ url_for('forum_view', topic_id=topic.id) }}" method="post">
+            {% for field in form %}
+            {% if field.name not in ["csrf_token"] %}
+            <div class="mb-3 my-4">
+                <h4><label for="{{ field.id }}" class="form-label">{{ field.label }}</label></h4>
+                {{ field(class_='form-control') }}
+            </div>
+
+            {% endif %}
+            {% endfor %}
+
+            <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+            <button type="submit" class="btn btn-primary mt-3">Submit</button>
+        </form>
+
+        <br><br>
+
+        <!-- This code generates a dynamic interface to display all messages for a topic while displaying an edit form if the message belongs to the current user -->
+        <p class="fw-bold mb-3 text-uppercase" style="font-size: 20px;">Navigate through the comment sections below</p>
+        {% for message in topic.get_topic_messages() %}
+        <div class="card mt-4">
+            <div class="card-body">
+                <div class="description">
+                    <p id="message-{{ message.id }}">{{ message.description }}</p>
+                </div>
+                <form id="form-{{ message.id }}" style="display: none"
+                    action="{{ url_for('edit_message', mid=message.id) }}" method="POST">
+                    <textarea name="description" class="form-control">{{ message.description }}</textarea>
+                    <input name="next" value="{{ request.url }}" type="hidden">
+                    <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+                    <br>
+                    <input type="submit" value="Save" class="btn btn-primary my-3">
+                </form>
+                <h6 class="text-primary fw-bold">Posted by: {{ message.get_author().FirstName }} {{
+                    message.get_author().LastName }}</h6>
+
+                <!-- This code allows users to edit and delete their own messages>If the current user is the author of the message, they have the option to edit or delete it. -->
+
+                {% if message.is_current_user_author() %}
+                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                    <button class="btn btn-warning text-dark me-md-2 fw-bold" id="edit-{{ message.id }}" type="button"
+                        onclick="edit_clicked(this.id)">Edit</button>
+                    <button class="btn btn-primary text-dark me-md-2 fw-bold" id="cancel-{{ message.id }}" type="button"
+                        onclick="cancel_clicked(this.id)" style="display: none;">Cancel</button>
+                    <a class="btn btn-danger fw-bold"
+                        href="{{ url_for('delete_query', qid=message.id, next=request.url) }}">Delete</a>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+        {% endfor %}
+
+        <script>
+            function edit_clicked(val) {
+                var id = val.split('-')[1];
+                document.getElementById('form-' + id).style.display = 'inline-block';
+                document.getElementById('cancel-' + id).style.display = 'inline-block';
+                document.getElementById('title-' + id).style.display = 'inline-block';
+                document.getElementById('message-' + id).style.display = 'none';
+                try {
+                    document.getElementById('realtitle-' + id).style.display = 'none';
+                } catch (error) {
+                    console.error(error);
+
+                }
+
+
+                document.getElementById('edit-' + id).style.display = 'none';
+            }
+            function cancel_clicked(val) {
+                var id = val.split('-')[1];
+                document.getElementById('form-' + id).style.display = 'none';
+                document.getElementById('cancel-' + id).style.display = 'none';
+                document.getElementById('title-' + id).style.display = 'none';
+                document.getElementById('message-' + id).style.display = 'inline-block';
+                document.getElementById('edit-' + id).style.display = 'inline-block';
+                try {
+                    document.getElementById('realtitle-' + id).style.display = 'block';
+                } catch (error) {
+                    console.error(error);
+                    // Expected output: ReferenceError: nonExistentFunction is not defined
+                    // (Note: the exact output may be browser-dependent)
+                }
+
+
+            }
+        </script>
     </div>
-
-    {%endfor%}
-    <script>
-        function edit_clicked(val) {
-            var id = val.split('-')[1];
-            document.getElementById('form-' + id).style.display = 'inline-block';
-            document.getElementById('cancel-' + id).style.display = 'inline-block';
-            document.getElementById('title-' + id).style.display = 'inline-block';
-            document.getElementById('message-' + id).style.display = 'none';
-            try {
-                document.getElementById('realtitle-' + id).style.display = 'none';
-            } catch (error) {
-                console.error(error);
-
-            }
-
-
-            document.getElementById('edit-' + id).style.display = 'none';
-        }
-        function cancel_clicked(val) {
-            var id = val.split('-')[1];
-            document.getElementById('form-' + id).style.display = 'none';
-            document.getElementById('cancel-' + id).style.display = 'none';
-            document.getElementById('title-' + id).style.display = 'none';
-            document.getElementById('message-' + id).style.display = 'inline-block';
-            document.getElementById('edit-' + id).style.display = 'inline-block';
-            try {
-                document.getElementById('realtitle-' + id).style.display = 'block';
-            } catch (error) {
-                console.error(error);
-                // Expected output: ReferenceError: nonExistentFunction is not defined
-                // (Note: the exact output may be browser-dependent)
-            }
-
-
-        }
-    </script>
 </div>
 {% else %}
 <div class="container mt-5">

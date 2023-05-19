@@ -1,33 +1,75 @@
 {% extends "base.html" %}
-
 {% block body%}
-{% if (current_user.is_authenticated) %}
-<div class="container">
-    <form action="{{url_for('forum')}}" method="post">
-        {% for field in form %}
 
-        {% if field.name in ["csrf_token"] %}
+<style>
+    .my-custom-input {
+        background-color: #eee9e9;
+    }
 
-        {%else%}
-        {{field.label}}<br>
-        {{field}}<br>
+    .clickable-title:hover {
+        text-decoration: underline;
+    }
 
-        {%endif%}
+    .card-body:hover {
+        background-color: red;
+    }
 
-        {%endfor%}
-        <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
-        <input type="submit" value="submit">
-    </form>
 
-    <br>
-    {%for topic in topics%}
-    <h2><a href="{{ url_for('forum_view', topic_id=topic.id) }}">{{topic.title}}</a></h2>
-    {%endfor%}
-</div>
-{% else %}
-<div class="container mt-5">
-    <h1 class="text-center">Access Denied</h1>
-    <h3 class="text-center">Please <a href="{{url_for('login')}}">login</a> to access this page</h3>
+    .card-body {
+        background-color: blanchedalmond;
+    }
+
+    .main {
+        background-color: rgb(200, 189, 189);
+        padding: 10px 0px 15px;
+        ;
+    }
+</style>
+{% if current_user.is_authenticated %}
+<div class="main">
+    <div class="container">
+        <form action="{{ url_for('forum') }}" method="post" class="my-4">
+            {% for field in form %}
+            {% if field.name not in ['csrf_token'] %}
+            <div class="mb-3">
+                <label for="{{ field.id }}" class="form-label h4">{{ field.label }}</label>
+                {{ field(class_='form-control form-control-lg my-custom-input') }}
+            </div>
+
+
+            {% endif %}
+            {% endfor %}
+            <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Submit</button>
+
+        </form>
+
+        <div class="mt-4">
+            <p class="fw-bold mb-3 text-uppercase" style="font-size: 20px;">Navigate through detailed sections:</p>
+
+
+            {% for topic in topics %}
+            <div class="card mb-3">
+                <div class="card-body clickable-card">
+                    <a href="{{ url_for('forum_view', topic_id=topic.id) }}" class="text-decoration-none">
+                        <span class="clickable-title"
+                            style="font-family: Arial, sans-serif; font-size: 21px; font-weight: bold; color: #333;">{{
+                            topic.title }}</span>
+                    </a>
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+
+    </div>
+    {% else %}
+    <div class="container mt-5">
+        <h1 class="text-center">Access Denied</h1>
+        <h3 class="text-center">Please <a href="{{ url_for('login') }}">login</a> to access this page</h3>
+    </div>
 </div>
 {% endif %}
+
 {%endblock%}

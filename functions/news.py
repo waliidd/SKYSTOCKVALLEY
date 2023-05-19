@@ -5,6 +5,7 @@ newsinfo = Blueprint(
     "news", __name__, static_folder="static", template_folder="templates"
 )
 
+
 @newsinfo.route('/news', methods=["GET", "POST"])
 @login_required
 def stocknews():
@@ -12,7 +13,10 @@ def stocknews():
     if current_user.is_authenticated:
         newsapi = NewsApiClient(api_key="a12fca56d4a649c2adee2b60f93c97bc")
         # top = newsapi.get_top_headlines(sources="bbc-news")
-        top = newsapi.get_everything(q="stocks investing investor &from =2023-01-01")
+        top = newsapi.get_everything(
+            q='stock market investors&from =2023-05-10', sort_by='relevancy')
+        # top = newsapi.get_everything(
+        #     q="stocks investing investor &from =2023-05-10")
 
         l = top["articles"]
         title = []

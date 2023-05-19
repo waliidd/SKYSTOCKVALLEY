@@ -90,13 +90,6 @@
                     {% for stock in data %}
                     <tr>
                         <td>
-                            <!-- <form method="POST" action="{{ url_for('buy_shares') }}" class="form-control">
-                            <input type="number" placeholder="no. shares" name="stock_shares">
-                            <input type="hidden" value="{{ stock.symbol }}" name="stock_symbol">
-                            <input type="hidden" value="{{ stock.price }}" name="stock_price">
-                            <input type="submit" value="buy" class="btn btn-primary btn-xs">
-                            <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
-                        </form> -->
 
                             <div class="buy-shares-form">
                                 <form method="POST" action="{{ url_for('buy_shares') }}">
@@ -138,6 +131,14 @@
                 </tbody>
             </table>
         </div>
+
+        <div style="padding: 40px;">
+            {% if plot_div %}
+            {{ plot_div|safe }}
+            {% endif %}
+        </div>
+
+
         {% else %}
         <p class="text-center">Please enter a valid stock symbol to retrieve information</p>
         {% endif %}

@@ -1,48 +1,39 @@
 {% extends "base.html" %}
 
 {% block body%}
+
+<style>
+    .newspage {
+        padding-top: 30px;
+        background-color: rgb(101, 4, 4);
+    }
+</style>
+
+
 {% if (current_user.is_authenticated and current_user.UserType == 'investor') %}
 {% for title, desc, img,doclink in mylist %}
+<div class="newspage">
+    <div class="container mt-5 col-md-12">
 
-<div class="row">
-    <div class="col-md-12">
-        <div class="container">
-
-            <h1>{{ title }}</h1>
-            </br>
-            </br>
-            </br>
-
-            <!-- mx-auto :
-            margin-left: auto !important;
-            margin-right: auto !important;
-            d-block :
-            display: block !important;
-             -->
-
-            <h2><img class="mx-auto d-block" height="mx-auto" width="50%" src="{{ img }}" alt="">
-                <!-- <h2><img style="margin-left: auto;margin-right: auto;display: block"
-                        height="margin-left: auto;margin-right: auto" width="50%" src="{{ img }}" alt=""> -->
-
-
-
-            </h2>
-            </br>
-            <h4>{{ desc }}</h4>
-            {{ value }}
-
-            <h5>Click to learn more: <a href={{doclink}}>{{doclink}}</a></h5>
-            {{ value }}
-            </br>
-            </br>
-            <hr>
+        <h1 class="text-center mt-4 fw-bold">{{ title }}</h1>
+        <div class="mt-4">
+            <h2><img class="mx-auto d-block " height="mx-auto" width="50%" src="{{ img }}" alt="">
         </div>
+        <h4 class="mt-4">{{ desc }}</h4>
+        <p class="">{{ value }}</p>
+        <h5>Click to learn more: <a href={{doclink}}>{{doclink}}</a></h5>
+        {{ value }}
+        </br>
+        </br>
+        <hr>
+    </div>
 
-        {% endfor %}
-        {% else %}
-        <div class="container mt-5">
-            <h1 class="text-center">Access Denied</h1>
-            <h3 class="text-center">Please <a href="{{url_for('login')}}">login</a> to access this page</h3>
-        </div>
-        {% endif %}
-        {%endblock%}
+    {% endfor %}
+    {% else %}
+    <div class="container mt-5">
+        <h1 class="text-center">Access Denied</h1>
+        <h3 class="text-center">Please <a href="{{url_for('login')}}">login</a> to access this page</h3>
+    </div>
+    {% endif %}
+</div>
+{%endblock%}

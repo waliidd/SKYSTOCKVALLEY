@@ -1,3 +1,7 @@
+import plotly.io as pio
+import plotly.graph_objects as go
+import pandas as pd
+
 from flask import Flask, request, redirect, session, url_for, flash, render_template
 from flask_login import LoginManager, login_required, login_user, logout_user
 from flask_login import AnonymousUserMixin, UserMixin, current_user
@@ -18,7 +22,6 @@ import requests
 import datetime
 import uuid
 import json
-import yfinance as yf
 
 # create the extension
 db = SQLAlchemy()
@@ -398,16 +401,6 @@ def edit_message(mid):
         return 'no permission'
     return redirect(next_url)
 
-
-@app.route('/ststock')
-@login_required
-def my_streamlit_app():
-    # Start Streamlit as a subprocess
-    # the first argument 'streamlit' represents the Streamlit command, the second argument 'run' specifies that we want to run a Streamlit app, and the third argument 'stock.py' specifies the name of the Streamlit app file that we want to run.
-    subprocess.Popen(['streamlit', 'run', 'stock.py'])
-    return render_template('streamlit.html')
-
-
 @app.route('/stockinfo', methods=['GET', 'POST'])
 @login_required
 def stockinfo():
@@ -420,8 +413,86 @@ def stockinfo():
         response = requests.get(url, verify=certifi.where())
         data = json.loads(response.content)
 
-        # Render the template with the stock data
-        return render_template('stockinfo.html', data=data, symbol=symbol)
+  # Send a GET request to the FMP API to retrieve stock history for graph
+        r = requests.get(
+            f'https://financialmodelingprep.com/api/v3/historical-price-full/{symbol}?apikey=bf2c4cabdc8683a6350556ad440a4460')
+
+        stock_data = r.json()['historical']
+
+        stock_data_df = pd.DataFrame(stock_data)
+
+        # Create candlestick chart
+        fig = go.Figure(data=[go.Candlestick(
+            x=stock_data_df['date'],
+            open=stock_data_df['open'],
+            high=stock_data_df['high'],
+            low=stock_data_df['low'],
+            close=stock_data_df['close'],
+
+        )])
+
+        # Volume bar trace
+        fig.add_trace(go.Bar(
+            x=stock_data_df['date'],
+            y=stock_data_df['volume'],
+            name='Volume',
+            marker=dict(
+                color='blue'  # Set the desired color for the volume bars
+            )
+        ))
+
+        # Change line trace
+        fig.add_trace(go.Scatter(
+            x=stock_data_df['date'],
+            y=stock_data_df['change'],
+            name='Change',
+            marker=dict(
+                color='black'
+            )
+        ))
+
+        fig.update_layout(
+            title={
+                'text': 'Stock Price Movement',
+                'y': 0.95,  # Move the title slightly higher
+                'x': 0.5,
+                'xanchor': 'center',
+                'yanchor': 'top'
+            },
+            font=dict(
+                family="Arial, sans-serif",
+                size=20,  # Increase the font size for better visibility
+                color="#333333"  # Change the title color to a darker shade
+            ),
+            # Set a light gray background color
+            plot_bgcolor='rgb(240, 240, 240)',
+            xaxis=dict(
+                # Set a semi-transparent gray grid color for x-axis
+                gridcolor='rgba(200, 200, 200, 0.5)',
+            ),
+            yaxis=dict(
+                # Set a semi-transparent gray grid color for y-axis
+                gridcolor='rgba(200, 200, 200, 0.5)',
+            ),
+            legend=dict(
+                font=dict(
+                    family="Arial, sans-serif",
+                    size=10,
+                    color="#333333"
+                ),
+                # Set a semi-transparent white background color for the legend
+                bgcolor='rgba(255, 255, 255, 0.7)',
+                # Set a slightly transparent black border color for the legend
+                bordercolor='rgba(0, 0, 0, 0.2)',
+                borderwidth=10  # Add a border width to the legend
+            ),
+            height=800
+        )
+
+        plot_div = fig.to_html()
+
+        # Render the template with the stock data and graph
+        return render_template('stockinfo.html', data=data, symbol=symbol, plot_div=plot_div)
     else:
         return render_template('stockinfo.html')
 
@@ -515,9 +586,42 @@ def get_share_data(symbol):
 @app.route('/portfolio')
 @login_required
 def portfolio():
+
+    companies = []
+    share_values = []
+    shares = []
+
+    for portfolio in current_user.portfolios:
+        stock = get_share_data(portfolio.CompanyCode)[0]
+        share_value = stock.get('price')
+
+        if share_value is not None:
+            companies.append(portfolio.CompanyCode)
+            share_values.append(share_value)
+            shares.append(portfolio.Shares)
+
+    # Creating the bar chart
+    bar_fig = go.Figure([go.Bar(x=companies, y=share_values)])
+    bar_fig.update_layout(
+        title='Stock Data',
+        xaxis_title='Company',
+        yaxis_title='Share Value'
+    )
+
+    # Creating the pie chart
+    pie_fig = go.Figure(data=[go.Pie(labels=companies, values=shares)])
+    pie_fig.update_layout(title='Your Stock Holdings ')
+
+    # Convert the figures to HTML
+    bar_chart_html = pio.to_html(bar_fig, full_html=False)
+    pie_chart_html = pio.to_html(pie_fig, full_html=False)
+
     context = {
-        'get_share_data': get_share_data
+        'get_share_data': get_share_data,
+        'bar_chart_html': bar_chart_html,
+        'pie_chart_html': pie_chart_html
     }
+
     return render_template('portfolio.html', **context)
 
 
@@ -573,3 +677,9 @@ def sell_shares():
             db.session.delete(actual_portfolio)
         db.session.commit()
         return redirect(url_for('portfolio'))
+
+
+@app.route('/Stockprediction', methods=['GET', 'POST'])
+@login_required
+def stockforecast():
+        return render_template('Stockprediction.html')

@@ -1,38 +1,74 @@
 {% extends "base.html" %}
 
 {% block body%}
+
+<style>
+    .my-custom-input {
+        background-color: #eee9e9;
+    }
+
+    .clickable-title:hover {
+        text-decoration: underline;
+    }
+
+    .card-body:hover {
+        background-color: red;
+    }
+
+
+    .card-body {
+        background-color: blanchedalmond;
+    }
+
+    .main {
+        background-color: rgb(200, 189, 189);
+        padding: 10px 0px 15px;
+        ;
+    }
+</style>
 {% if (current_user.is_authenticated ) %}
+<div class="main">
     <div class="container">
-        <form action="{{url_for('queries')}}" method="post">
+        <form action="{{url_for('queries')}}" method="post" class="my-4">
             {% for field in form %}
-
-            {% if field.name in ["csrf_token"] %}
-
+            {% if field.name in ['csrf_token'] %}
             {%else%}
-            {{field.label}}<br>
-            {{field}}<br>
+            <div class="mb-3">
+                <label for="{{ field.id }}" class="form-label h4">{{ field.label }}</label>
+                {{ field(class_='form-control form-control-lg my-custom-input') }}
+            </div>
 
-            {%endif%}
 
-            {%endfor%}
+            {% endif %}
+            {% endfor %}
             <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
-            <input type="submit" value="submit">
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Submit</button>
+
         </form>
-        <br>
-        {% if current_user.UserType == 'investor' %}
+
+        <div class="mt-4">
+            <p class="fw-bold mb-3 text-uppercase" style="font-size: 20px;">Navigate through queries:</p>
+
+            {% if current_user.UserType == 'investor' %}
             {%for topic in current_user.get_own_queries()%}
-            <h2><a href="{{url_for('query_view', topic_id=topic.id)}}">{{topic.title}}</a></h2>
+            <div class="card mb-3">
+                <div class="card-body clickable-card">
+                    <a href="{{url_for('query_view', topic_id=topic.id)}}" class="text-decoration-none"><span
+                            class="clickable-title"
+                            style="font-family: Arial, sans-serif; font-size: 21px; font-weight: bold; color: #333;">{{
+                            topic.title }}</span>
+                    </a>
+                </div>
+            </div>
             {%endfor%}
+            {% endif %}
+        </div>
+
+
         {% else %}
-            {%for topic in queries%}
-            <h2><a href="{{url_for('query_view', topic_id=topic.id)}}">{{topic.title}}</a></h2>
-            {%endfor%}
+        <div class="container mt-5">
+            <h1 class="text-center">Access Denied</h1>
+            <h3 class="text-center">Please <a href="{{url_for('login')}}">login</a> to access this page</h3>
+        </div>
         {% endif %}
-    </div>
-{% else %}
-<div class="container mt-5">
-    <h1 class="text-center">Access Denied</h1>
-    <h3 class="text-center">Please <a href="{{url_for('login')}}">login</a> to access this page</h3>
-</div>
-{% endif %}
-{%endblock%}
+        {%endblock%}
