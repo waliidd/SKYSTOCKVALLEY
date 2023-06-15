@@ -1,3 +1,16 @@
+# prediction packages
+from datetime import datetime
+import seaborn as sns
+import numpy as np
+from keras.models import Sequential
+from keras.layers import Dense, LSTM
+from sklearn.preprocessing import MinMaxScaler
+import matplotlib.pyplot as plt
+import matplotlib
+from pandas_datareader import data as pdr
+import yfinance as yf
+from pandas_datareader.data import DataReader
+
 import plotly.io as pio
 import plotly.graph_objects as go
 import pandas as pd
@@ -23,6 +36,13 @@ import datetime
 import uuid
 import json
 
+# import for prediction
+matplotlib.use('Agg')
+
+sns.set_style('whitegrid')
+plt.style.use("fivethirtyeight")
+yf.pdr_override()
+
 # create the extension
 db = SQLAlchemy()
 migrate = Migrate()
@@ -35,6 +55,11 @@ app = Flask(__name__, static_url_path='/static/images/')
 # app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///stockvalley.db"
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mssql+pymssql://sa:sqlserver@localhost/StockMarket'
 app.config["SECRET_KEY"] = "uhfweiufhew"
+
+
+# Disable Flask auto-reloading
+# if __name__ == '__main__':
+#     app.run(debug=False)
 
 # initialize the app with the extension
 db.init_app(app)
@@ -401,6 +426,7 @@ def edit_message(mid):
         return 'no permission'
     return redirect(next_url)
 
+
 @app.route('/stockinfo', methods=['GET', 'POST'])
 @login_required
 def stockinfo():
@@ -413,7 +439,7 @@ def stockinfo():
         response = requests.get(url, verify=certifi.where())
         data = json.loads(response.content)
 
-  # Send a GET request to the FMP API to retrieve stock history for graph
+     # Send a GET request to the FMP API to retrieve stock history for graph
         r = requests.get(
             f'https://financialmodelingprep.com/api/v3/historical-price-full/{symbol}?apikey=bf2c4cabdc8683a6350556ad440a4460')
 
@@ -679,7 +705,203 @@ def sell_shares():
         return redirect(url_for('portfolio'))
 
 
-@app.route('/Stockprediction', methods=['GET', 'POST'])
+@app.route('/prediction', methods=['GET', 'POST'])
 @login_required
-def stockforecast():
-        return render_template('Stockprediction.html')
+def stock_prediction():
+    # The tech stocks we'll use for this analysis
+    tech_list = ['AAPL', 'GOOG', 'MSFT', 'AMZN']
+
+    # Set up End and Start times for data grab
+    end = datetime.datetime.now()
+    start = datetime.datetime(end.year - 1, end.month, end.day)
+
+    company_list = []
+    company_name = ["APPLE", "GOOGLE", "MICROSOFT", "AMAZON"]
+
+    for stock in tech_list:
+        globals()[stock] = yf.download(stock, start, end)
+        company_list.append(globals()[stock])
+
+    for company, com_name in zip(company_list, company_name):
+        company["company_name"] = com_name
+
+    df = pd.concat(company_list, axis=0)
+
+    # Closing Price
+    plt.figure(figsize=(12, 9))
+    plt.subplots_adjust(top=1.25, bottom=1.2)
+
+    for i, company in enumerate(company_list, 1):
+        plt.subplot(2, 2, i)
+        company['Adj Close'].plot()
+        plt.ylabel('Adj Close')
+        plt.xlabel(None)
+        # Add a newline character before the title
+        plt.title(f"\nClosing Price of {tech_list[i - 1]}")
+        plt.tight_layout()  # Add spacing between the title and the data
+
+    plt.savefig('static/closing_price.png')
+    plt.close()
+
+    # Volume of Sales
+    plt.figure(figsize=(12, 9))
+    plt.subplots_adjust(top=1.25, bottom=1.2)
+
+    for i, company in enumerate(company_list, 1):
+        plt.subplot(2, 2, i)
+        company['Volume'].plot()
+        plt.ylabel('Volume')
+        plt.xlabel(None)
+        plt.title(f"\nSales Volume for {tech_list[i - 1]}")
+        plt.tight_layout(pad=2.0, h_pad=0.5)
+    plt.savefig('static/sales_volume.png')
+    plt.close()
+
+    # moving average (MA)
+    ma_day = [10, 20, 50]
+
+    for ma in ma_day:
+        for company in company_list:
+            column_name = f"MA for {ma} days"
+            company[column_name] = company['Adj Close'].rolling(ma).mean()
+
+    AAPL = company_list[0]
+    GOOG = company_list[1]
+    MSFT = company_list[2]
+    AMZN = company_list[3]
+
+    fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(12, 10))
+
+    AAPL[['Adj Close', 'MA for 10 days', 'MA for 20 days',
+          'MA for 50 days']].plot(ax=axes[0, 0])
+    axes[0, 0].set_title('APPLE')
+
+    GOOG[['Adj Close', 'MA for 10 days', 'MA for 20 days',
+          'MA for 50 days']].plot(ax=axes[0, 1])
+    axes[0, 1].set_title('GOOGLE')
+
+    MSFT[['Adj Close', 'MA for 10 days', 'MA for 20 days',
+          'MA for 50 days']].plot(ax=axes[1, 0])
+    axes[1, 0].set_title('MICROSOFT')
+
+    AMZN[['Adj Close', 'MA for 10 days', 'MA for 20 days',
+          'MA for 50 days']].plot(ax=axes[1, 1])
+    axes[1, 1].set_title('AMAZON')
+
+    fig.tight_layout(pad=2.0)
+
+    # Save the plot image with the specified filename
+    plt.savefig('static/moving_average.png')
+    plt.close()
+
+    # overall look at the average daily return using a histogram. We'll use seaborn to create both a histogram and kde plot on the same figure
+
+    # Calculate daily returns
+    for company in company_list:
+        if 'Daily Return' not in company.columns:
+            company['Daily Return'] = company['Adj Close'].pct_change()
+
+    # Plot the histogram
+    plt.figure(figsize=(12, 9))
+
+    for i, company in enumerate(company_list, 1):
+        plt.subplot(2, 2, i)
+        if 'Daily Return' in company.columns:
+            company['Daily Return'].hist(bins=50)
+            plt.xlabel('Daily Return')
+            plt.ylabel('Counts')
+            plt.title(f'\n{company_name[i - 1]}')
+
+    plt.tight_layout(pad=2.0)
+
+    # Save the plot image with the specified filename
+    plt.savefig('static/daily_return_histogram.png')
+    plt.close()
+
+    if request.method == 'POST':
+        # Retrieve the user input
+        symbol = request.form.get('symbol')
+        # Stock Predictions
+
+        df = pdr.get_data_yahoo(symbol, start='2023-01-01',
+                                end=datetime.datetime.now())
+        data = df.filter(['Close'])
+        dataset = data.values
+        training_data_len = int(np.ceil(len(dataset) * .80))
+        scaler = MinMaxScaler(feature_range=(0, 1))
+        scaled_data = scaler.fit_transform(dataset)
+
+        # Create the training data set
+        train_data = scaled_data[0:int(training_data_len), :]
+        x_train = []
+        y_train = []
+
+        for i in range(60, len(train_data)):
+            x_train.append(train_data[i-60:i, 0])
+            y_train.append(train_data[i, 0])
+
+        x_train, y_train = np.array(x_train), np.array(y_train)
+        x_train = np.reshape(x_train, (x_train.shape[0], x_train.shape[1], 1))
+
+        # Build the LSTM model
+        model = Sequential()
+        model.add(LSTM(128, return_sequences=True,
+                       input_shape=(x_train.shape[1], 1)))
+        model.add(LSTM(64, return_sequences=False))
+        model.add(Dense(25))
+        model.add(Dense(1))
+        model.compile(optimizer='adam', loss='mean_squared_error')
+
+        # Train the model
+        model.fit(x_train, y_train, batch_size=1, epochs=1)
+
+        # Create the testing data set
+        test_data = scaled_data[training_data_len - 60:, :]
+        x_test = []
+
+        for i in range(60, len(test_data)):
+            x_test.append(test_data[i-60:i, 0])
+
+        x_test = np.array(x_test)
+        x_test = np.reshape(x_test, (x_test.shape[0], x_test.shape[1], 1))
+
+        # Get the models predicted price values
+        predictions = model.predict(x_test)
+        predictions = scaler.inverse_transform(predictions)
+
+        # Plot the data
+        train = data[:training_data_len]
+        valid = data[training_data_len:]
+        valid['Predictions'] = predictions
+
+        # plt.figure(figsize=(16, 6))
+        # plt.title('Model')
+        # plt.xlabel('Date', fontsize=18)
+        # plt.ylabel('Close Price USD ($)', fontsize=18)
+        # plt.plot(train['Close'])
+        # plt.plot(valid[['Close', 'Predictions']])
+        # plt.legend(['Train', 'Val', 'Predictions'], loc='lower right')
+        # plt.savefig('static/stock_prediction.png')
+        # plt.close()
+
+        # Create the figure
+        fig = go.Figure(
+            layout=go.Layout(
+                width=1100,  # width in pixels
+                height=600  # height in pixels
+            )
+        )
+
+        fig.add_trace(go.Scatter(
+            x=train.index, y=train['Close'], name='Train'))
+        fig.add_trace(go.Scatter(x=valid.index, y=valid['Close'], name='Val'))
+        fig.add_trace(go.Scatter(
+            x=valid.index, y=valid['Predictions'], name='Predictions'))
+        fig.update_layout(title='Model', xaxis_title='Date',
+                          yaxis_title='Close Price USD ($)')
+
+        plot_div = fig.to_html()
+        return render_template('prediction.html', plot_div=plot_div)
+    else:
+
+        return render_template('prediction.html')

@@ -2,13 +2,14 @@
 
 {% block body %}
 {% if (current_user.is_authenticated and current_user.UserType == 'investor') %}
-<div class="container-fluid">
+<div class="container-fluid" style=" background-color: rgb(200, 189, 189);">
     <h1>Stock Lists</h1>
     <form class="mb-3" action="{{ url_for('stocklists') }}" method="get">
         <div class="input-group">
             <input type="text" class="form-control input-group-sm" name="symbol"
                 placeholder="&#x1F50D; Search by symbol">
-            <button class="btn btn-primary" type="submit">Search</button>
+            <button class="btn btn-primary" style="color: rgb(7, 3, 3);background-color: red;font-weight: bold;"
+                type="submit">Search</button>
         </div>
     </form>
 
@@ -21,7 +22,8 @@
             <span class="input-group-text">$</span>
             <input type="number" class="form-control " name="max_price" value="{{ max_price }}"
                 placeholder="Maximum price">
-            <button class="btn btn-primary" type="submit">Filter</button>
+            <button class="btn btn-primary" style="color: rgb(7, 3, 3);background-color: red;font-weight: bold;"
+                type="submit">Filter</button>
         </div>
     </form>
 

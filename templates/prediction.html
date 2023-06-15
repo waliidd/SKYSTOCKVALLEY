@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block body%}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.0.2/css/bootstrap.min.css">
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<style>
+    .graph-container {
+        margin-top: 20px;
+    }
+
+    h1 {
+        padding: 10px;
+    }
+</style>
+
+{% if current_user.is_authenticated %}
+<div class="main" style="background-color: #A2A2A1FF;">
+    <div class="container">
+
+        <div class="row">
+            <div class="col-md-12">
+                <h1>Volume of Sales</h1>
+                <div class="graph-container">
+                    <figure>
+                        <img src="{{ url_for('static', filename='sales_volume.png') }}" alt="Volume of Sales"
+                            class="img-fluid">
+                    </figure>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <h1>Closing Price</h1>
+                <div class="graph-container">
+                    <figure>
+                        <img src="{{ url_for('static', filename='closing_price.png') }}" alt="Closing Price"
+                            class="img-fluid">
+                    </figure>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <h1>Moving Average</h1>
+                <div class="graph-container">
+                    <figure>
+                        <img src="{{ url_for('static', filename='moving_average.png') }}" alt="Moving Average"
+                            class="img-fluid">
+                    </figure>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <h1>Daily Return Histogram</h1>
+                <div class="graph-container">
+                    <figure>
+                        <img src="{{ url_for('static', filename='daily_return_histogram.png') }}"
+                            alt="Daily Return Histogram" class="img-fluid">
+                    </figure>
+                </div>
+            </div>
+        </div>
+        <h1>Stock Price Prediction</h1>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="graph-container">
+                    <form method="POST" action="{{ url_for('stock_prediction') }}">
+                        <div class="input-group mb-3">
+                            <div class="input-group-prepend">
+                                <select class="form-control" name="symbol" id="symbol" required>
+                                    <option value="">Select Stock Symbol:</option>
+                                    <option value="AAPL">Apple</option>
+                                    <option value="GOOG">Google</option>
+                                    <option value="MSFT">Microsoft</option>
+                                    <option value="AMZN">Amazon</option>
+                                </select>
+                            </div>
+                            <div class="input-group-append">
+                                <button class="btn btn-primary" type="submit" id="button-addon2">Train Model</button>
+                            </div>
+                        </div>
+                        <!-- Include CSRF token in the form -->
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    </form>
+                    <!-- <figure>
+                        <img src="{{ url_for('static', filename='stock_prediction.png') }}" alt="Stock Price Prediction"
+                            class="img-fluid">
+                    </figure> -->
+                    <div style="display:flexbox;">
+                        {% if plot_div %}
+                        {{ plot_div|safe }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        {% else %}
+        <div class="container mt-5">
+            <h1 class="text-center">Access Denied</h1>
+            <h3 class="text-center">Please <a href="{{ url_for('login') }}">login</a> to access this page</h3>
+        </div>
+
+    </div>
+    {% endif %}
+
+    {%endblock%}

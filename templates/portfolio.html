@@ -57,7 +57,8 @@
                                     class="form-control" required min="1">
                                 <input type="hidden" value="{{portfolio.CompanyCode}}" name="stock_symbol">
                                 <input type="hidden" value="{{share_value}}" name="stock_price">
-                                <button type="submit" class="btn btn-primary">Sell</button>
+                                <button type="submit" class="btn btn-primary"
+                                    style="color: rgb(7, 3, 3);background-color: red;font-weight: bold;">Sell</button>
                                 <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
                             </div>
                         </form>

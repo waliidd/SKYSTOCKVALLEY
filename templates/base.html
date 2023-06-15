@@ -54,7 +54,8 @@
                             <li><a class="dropdown-item" href="{{url_for('stockinfo')}}">Stocks</a></li>
                             <li><a class=" dropdown-item" href="{{url_for('stocklists')}}">Available Stocks</a></li>
                             <li><a class="dropdown-item" href="{{url_for('deposit')}}">Deposit</a></li>
-                            <li><a class="dropdown-item" href="{{url_for('stockforecast')}}">Stock Prediction</a></li>
+                            <li><a class="dropdown-item" href="{{url_for('stock_prediction')}}">Stock Prediction</a>
+                            </li>
                             <li><a class="dropdown-item" href="{{url_for('companyprofile')}}">Company Profile</a></li>
                         </ul>
                     </li>
@@ -65,8 +66,8 @@
                         </a>
                         <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
                             <li><a class="dropdown-item" href="{{url_for('news.stocknews')}}">News</a></li>
-                            <li><a class="dropdown-item" href="#">FAQ</a></li>
                             <li><a class="dropdown-item" href="{{url_for('forum')}}">Forum</a></li>
+                            <li><a class="dropdown-item" href="{{url_for('queries')}}">Private Query</a></li>
                         </ul>
                     </li>
                     <li class="nav-item">
@@ -80,15 +81,12 @@
                         <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
                             <li><a class="dropdown-item" href="{{url_for('openaccess.About')}}">About Us</a>
                             </li>
-                            <li><a class="dropdown-item" href="{{url_for('openaccess.Chooseus')}}">Why choose
-                                    Us?</a>
-                            </li>
-                            <li><a class="dropdown-item" href="{{url_for('queries')}}">Private Query</a>
+                            <li><a class="dropdown-item" href="{{url_for('openaccess.Chooseus')}}">Why choose Us?</a>
                             </li>
                         </ul>
                     </li>
-
                 </ul>
+
 
                 <ul class="nav navbar-nav justify-content-end">
                     {% if current_user.is_authenticated %}

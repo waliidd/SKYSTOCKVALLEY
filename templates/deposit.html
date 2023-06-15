@@ -7,11 +7,36 @@
         margin-right: 10px;
     }
 </style>
-<div class="container mt-5">
+<script>
+
+    function validateDate(userInput) {
+        // Get the current date
+        var currentDate = new Date();
+
+        // Extract the current month and year
+        var currentMonth = currentDate.getMonth() + 1; // Adding 1 because getMonth() returns zero-based index
+        var currentYear = currentDate.getFullYear() % 100; // Get the last two digits of the year
+
+        // Extract the month and year from the user input
+        var userInputParts = userInput.split('/');
+        var inputMonth = parseInt(userInputParts[0]);
+        var inputYear = parseInt(userInputParts[1]);
+
+        // Compare the user input date with today's date
+        if (inputYear < currentYear || (inputYear === currentYear && inputMonth < currentMonth)) {
+            alert("The entered date must be equal to or greater than today's date.");
+            document.getElementById('expiry').value = ''; // Clear the input field
+        }
+    }
+
+</script>
+
+
+<div class="container-fluid" style=" background-color: rgb(200, 189, 189);">
 
 
     <h1 class="mb-4">Deposit Section</h1>
-    <p class="mb-4">Current balance: {{ current_user.get_balance() }}</p>
+    <p class="mb-4" style="font-weight: bold;">Current balance: {{ current_user.get_balance() }}</p>
 
     <form method="POST" action="{{ url_for('deposit_amount') }}" class="form-control " onsubmit="return validateForm()">
 
@@ -35,7 +60,7 @@
                     <label for="expiry">Expiry</label>
                     <input type="text" name="expiry" id="expiry" placeholder="MM/YY" maxlength="5"
                         pattern="^(0[1-9]|1[0-2])\/(2[3-9]|[3-9][0-9])$" required
-                        title="Please enter a valid expiry date (12/23)."><br>
+                        title="Please enter a valid expiry date e.g (12/23)." onblur="validateDate(this.value);"><br>
                 </div>
                 <div class="mb-3">
 
@@ -47,7 +72,8 @@
                 </div>
             </div>
         </div>
-        <input type="submit" value="Deposit" class="btn btn-primary">
+        <input type="submit" value="Deposit" class="btn btn-primary"
+            style="color: rgb(7, 3, 3);background-color: red;font-weight: bold;">
         <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
     </form>
 

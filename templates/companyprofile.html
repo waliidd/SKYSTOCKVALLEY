@@ -24,7 +24,7 @@
     }
 </style>
 
-<body>
+<body style=" background-color: rgb(200, 189, 189);">
 
     <h1 class="text-center" style="padding-top: 20px;">Company Profile Information</h1 <div class="card">
     <div class="card-body">
@@ -32,7 +32,8 @@
             <div class="input-group mb-3">
                 <input type="text" class="form-control" placeholder="&#x1F50D;Enter stock symbol" name="symbol"
                     aria-label="Enter stock symbol" aria-describedby="button-addon2" required>
-                <button class="btn btn-primary" type="submit" id="button-addon2">Search</button>
+                <button class="btn btn-primary" type="submit" id="button-addon2"
+                    style="color: rgb(7, 3, 3);background-color: red;font-weight: bold;">Search</button>
             </div>
             <!-- Include CSRF token in the form -->
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
