@@ -5,28 +5,47 @@
     }
 </style>
 {% block body%}
-<div class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-4 col-md-6 col-sm-8">
-            <form class="p-5 border rounded-3" method="POST" action="{{ url_for('login') }}">
-                <h1 class="text-center mb-4">Log In</h1>
-                <div class="mb-3">
-                    <label for="email" class="form-label visually-hidden">Email address</label>
-                    {{ form.email(class_="form-control", placeholder="Enter email") }}
-                </div>
-                <div class="mb-3">
-                    <label for="password" class="form-label visually-hidden">Password</label>
-                    {{ form.password(class_="form-control", placeholder="Enter password") }}
-                </div>
+<div class="main" id="main-container"
+    style="padding-top: 5%;padding-bottom: 15%;background-size:cover;background-repeat: no-repeat;background-position:center;">
 
-                <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
-                <button type="submit" class="btn btn-primary w-100"
-                    style="background-color: #c70505;color: #d6d9cf;">Log In</button>
-            </form>
 
+    <div class="container-fluid">
+        <div class="row justify-content-center align-items-center">
+            <div class="col-lg-4 col-md-6 col-sm-8">
+                <form class="p-5 border rounded-3" method="POST" action="{{ url_for('login') }}">
+                    <h1 class="text-center mb-4" style="color: rgb(215, 197, 197);background-color: rgb(0, 0, 81);">Log
+                        In</h1>
+                    <div class="mb-3">
+                        <label for="email" class="form-label visually-hidden">Email address</label>
+                        {{ form.email(class_="form-control", placeholder="Enter email") }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label visually-hidden">Password</label>
+                        {{ form.password(class_="form-control", placeholder="Enter password") }}
+                    </div>
+
+                    <input type="hidden" value="{{ csrf_token() }}" name="csrf_token">
+                    <button type="submit" class="btn btn-primary w-100"
+                        style="background-color: #c70505;color: #d6d9cf;">Log In</button>
+                </form>
+
+            </div>
         </div>
     </div>
 </div>
+<script>
 
+    // Retrieve the main container element
+    var mainContainer = document.getElementById('main-container');
+
+    // Generate the URL for the background image
+    var imageUrl = "{{url_for('static', filename='images/pxfuel.jpg')}}";
+
+    // Set the background image dynamically
+    mainContainer.style.backgroundImage = "url('" + imageUrl + "')";
+
+
+
+</script>
 
 {%endblock%}

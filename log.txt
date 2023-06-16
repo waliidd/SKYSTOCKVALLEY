@@ -1,12 +1,7 @@
 investor:
 
-u:w@gmail.com
+u:wd@gmail.com
 p:Pass1234
 
-u:in@gmail.com
-p: INin1234
 
 I.Adviser:
-
-u:ia@gmail.com
-p: IAia1234

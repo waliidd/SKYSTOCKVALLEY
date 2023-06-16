@@ -26,7 +26,8 @@
                         <input type="text" name="{{ form.Username.name }}" class="form-control"
                             id="{{ form.Username.id }}" placeholder="Enter your username" required minlength="5"
                             maxlength="20" pattern="^[a-zA-Z0-9_]+$"
-                            title="Username should be 5-20 characters long and can only contain letters, numbers, and underscores">
+                            title="Username should be 5-20 characters long and can only contain letters, numbers, and underscores"
+                            value="{{ form.Username.data }}">
                         <div class="invalid-feedback"></div>
                     </div>
 
@@ -34,7 +35,8 @@
                         <label for="{{ form.FirstName.id }}" class="form-label">{{ form.FirstName.label }}</label>
                         <input type="text" name="{{ form.FirstName.name }}" class="form-control"
                             id="{{ form.FirstName.id }}" placeholder="Enter your first name" required minlength="2"
-                            maxlength="50" pattern="^[a-zA-Z]+$" title="Please enter a valid first name (letters only)">
+                            maxlength="50" pattern="^[a-zA-Z]+$" title="Please enter a valid first name (letters only)"
+                            value="{{ form.FirstName.data }}">
 
                     </div>
 
@@ -42,7 +44,8 @@
                         <label for="{{ form.LastName.id }}" class="form-label">{{ form.LastName.label }}</label>
                         <input type="text" name="{{ form.LastName.name }}" class="form-control"
                             id="{{ form.LastName.id }}" placeholder="Enter your last name" required minlength="2"
-                            maxlength="50" pattern="^[a-zA-Z]+$" title="Please enter a valid last name (letters only)">
+                            maxlength="50" pattern="^[a-zA-Z]+$" title="Please enter a valid last name (letters only)"
+                            value="{{ form.LastName.data }}">
 
                     </div>
 
@@ -54,7 +57,7 @@
                         <input type="tel" name="{{ form.ContactNumber.name }}" class="form-control"
                             id="{{ form.ContactNumber.id }}" placeholder="Enter your contact number" required
                             minlength="8" maxlength="8" pattern="^\+?\d{8,8}$"
-                            title="Please enter a valid phone number (8 digits)">
+                            title="Please enter a valid phone number (8 digits)" value="{{ form.ContactNumber.data }}">
 
                     </div>
 
@@ -64,7 +67,8 @@
                         <label for="{{ form.EmailAddress.id }}" class="form-label">{{ form.EmailAddress.label }}</label>
                         <input type="email" name="{{ form.EmailAddress.name }}" class="form-control"
                             id="{{ form.EmailAddress.id }}" placeholder="Enter your email address" required
-                            pattern="[a-z0-9_]+@[a-z0-9.-]+\.[a-z]{2,}$" title="Please enter a valid email address">
+                            pattern="[a-z0-9_]+@[a-z0-9.-]+\.[a-z]{2,}$" title="Please enter a valid email address"
+                            value="{{ form.EmailAddress.data }}">
                         <div class="invalid-feedback"></div>
                     </div>
                     <div class="mb-3">
@@ -83,7 +87,8 @@
                         <input type="password" name="{{ form.Password.name }}" class="form-control"
                             id="{{ form.Password.id }}" placeholder="Enter your password" required minlength="8"
                             maxlength="20" pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d@$!%*?&]{8,}$"
-                            title="Password must be at least 8 characters, including at least one uppercase letter, one lowercase letter, and one number">
+                            title="Password must be at least 8 characters, including at least one uppercase letter, one lowercase letter, and one number"
+                            value="{{ form.Password.data }}">
                         <div class="invalid-feedback"></div>
                     </div>
                     <div class="mb-3">
