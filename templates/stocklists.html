@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block body %}
-{% if (current_user.is_authenticated and current_user.UserType == 'investor') %}
+{% if (current_user.is_authenticated) %}
 <div class="container-fluid" style=" background-color: rgb(200, 189, 189);">
     <h1>Stock Lists</h1>
     <form class="mb-3" action="{{ url_for('stocklists') }}" method="get">
@@ -94,7 +94,8 @@
 {% else %}
 <div class="container mt-5">
     <h1 class="text-center">Access Denied</h1>
-    <h3 class="text-center">Please <a href="{{url_for('login')}}">login</a> to access this page</h3>
+    <h3 class="text-center">Please <a href="{{url_for('login')}}">login</a> as an investor or investment adviser to
+        access this page</h3>
 </div>
 {% endif %}
 
