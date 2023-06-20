@@ -67,6 +67,8 @@ migrate.init_app(app, db, render_as_batch=True)
 csrf.init_app(app)
 login_manager.init_app(app)
 
+# This code defines a function called flash_errors that is responsible for flashing form errors to the user.  For each field, it iterates through the list of errors and flashes an error message using the flash function. The error message includes the field label and the specific error message.
+
 
 def flash_errors(form):
     """Flashes form errors"""
@@ -80,6 +82,8 @@ def flash_errors(form):
 
 def create_tables():
     db.create_all()
+
+# These register two blueprints named openaccess and newsinfo with the Flask application (app).
 
 
 app.register_blueprint(openaccess)
@@ -794,7 +798,7 @@ def stock_prediction():
     plt.savefig('static/moving_average.png')
     plt.close()
 
-    # overall look at the average daily return using a histogram. We'll use seaborn to create both a histogram and kde plot on the same figure
+    # overall look at the average daily return using a histogram. 
 
     # Calculate daily returns
     for company in company_list:

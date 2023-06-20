@@ -5,6 +5,8 @@ newsinfo = Blueprint(
     "news", __name__, static_folder="static", template_folder="templates"
 )
 
+# newsapi is used to fetch stock newsinfo making use of an api key
+
 
 @newsinfo.route('/news', methods=["GET", "POST"])
 @login_required

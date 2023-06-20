@@ -1,7 +1,23 @@
-investor:
+Investors Account:
 
-u:wd@gmail.com
-p:Pass1234
+Email: waliid@gmail.com
+Password: Wpass1234
+
+Email: mati@gmail.com
+Password: Mpass1234
+
+Email: adeline@gmail.com
+Password: Apass1234
+
+Email: walter@gmail.com
+Password: Wpass1234
+
+Email: harry@gmail.com
+Password: Hpass1234
 
 
-I.Adviser:
+Investment Adviser Account:
+
+Email: james@gmail.com
+Password: Jpass1234
+
