@@ -713,7 +713,7 @@ def stock_prediction():
 
     # Set up End and Start times for data grab
     end = datetime.datetime.now()
-    start = datetime.datetime(end.year - 1, end.month, end.day)
+    start = datetime.datetime(end.year - 10, end.month, end.day)
 
     company_list = []
     company_name = ["APPLE", "GOOGLE", "MICROSOFT", "AMAZON"]
@@ -823,7 +823,7 @@ def stock_prediction():
         symbol = request.form.get('symbol')
         # Stock Predictions
 
-        df = pdr.get_data_yahoo(symbol, start='2023-01-01',
+        df = pdr.get_data_yahoo(symbol, start='2003-01-01',
                                 end=datetime.datetime.now())
         data = df.filter(['Close'])
         dataset = data.values
